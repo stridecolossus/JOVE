@@ -11,13 +11,13 @@ import org.sarge.jove.platform.vulkan.*;
 import org.sarge.jove.platform.vulkan.core.*;
 import org.sarge.jove.platform.vulkan.image.Sampler.AddressMode;
 import org.sarge.jove.platform.vulkan.render.DescriptorSet;
-import org.sarge.jove.util.*;
+import org.sarge.jove.util.BitField;
 
 class SamplerTest {
-	@SuppressWarnings("unused")
-	static class MockSamplerLibrary extends MockLibrary {
+	static class MockSamplerLibrary implements Sampler.SamplerLibrary {
+		@Override
 		public VkResult vkCreateSampler(LogicalDevice device, VkSamplerCreateInfo pCreateInfo, Handle pAllocator, Pointer pSampler) {
-			assertEquals(new EnumMask<>(), pCreateInfo.flags);
+			assertEquals(new BitField<>(), pCreateInfo.flags);
 			assertEquals(VkFilter.LINEAR, pCreateInfo.minFilter);
 			assertEquals(VkFilter.LINEAR, pCreateInfo.magFilter);
 			assertEquals(VkSamplerMipmapMode.LINEAR, pCreateInfo.mipmapMode);
@@ -29,18 +29,20 @@ class SamplerTest {
 			assertEquals(VkSamplerAddressMode.REPEAT, pCreateInfo.addressModeW);
 			assertEquals(VkBorderColor.FLOAT_TRANSPARENT_BLACK, pCreateInfo.borderColor);
 			assertEquals(false, pCreateInfo.unnormalizedCoordinates);
-			init(pSampler);
+			pSampler.set(1);
 			return VkResult.VK_SUCCESS;
+		}
+
+		@Override
+		public void vkDestroySampler(LogicalDevice device, Sampler sampler, Handle pAllocator) {
 		}
 	}
 
 	private Sampler sampler;
-	private Mockery mockery;
 
 	@BeforeEach
 	void before() {
-		mockery = new Mockery(new MockSamplerLibrary(), Sampler.Library.class);
-		sampler = new Sampler.Builder().build(new MockLogicalDevice(mockery.proxy()));
+		sampler = new Sampler.Builder().build(new MockLogicalDevice(new MockSamplerLibrary()));
 	}
 
 	@Test
@@ -52,7 +54,6 @@ class SamplerTest {
 	void destroy() {
 		sampler.destroy();
 		assertTrue(sampler.isDestroyed());
-		assertEquals(1, mockery.mock("vkDestroySampler").count());
 	}
 
 	@Nested
@@ -83,7 +84,7 @@ class SamplerTest {
 
 		@BeforeEach
 		void before() {
-			device = new MockLogicalDevice(mockery.proxy()) {
+			device = new MockLogicalDevice(new MockSamplerLibrary()) {
 				@Override
 				public DeviceFeatures features() {
 					return new DeviceFeatures(Set.of("samplerAnisotropy"));
@@ -107,7 +108,7 @@ class SamplerTest {
 
 		@Test
 		void feature() {
-			assertThrows(UnsupportedOperationException.class, () -> builder.build(new MockLogicalDevice()));
+			assertThrows(UnsupportedOperationException.class, () -> builder.build(new MockLogicalDevice(new MockSamplerLibrary())));
 		}
 
 		@Test

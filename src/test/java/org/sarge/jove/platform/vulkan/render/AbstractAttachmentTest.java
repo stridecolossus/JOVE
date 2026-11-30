@@ -46,7 +46,7 @@ class AbstractAttachmentTest {
 	class ViewTest {
 		@BeforeEach
 		void before() {
-			attachment.recreate(new MockLogicalDevice(), new Dimensions(640, 480));
+			attachment.recreate(new MockLogicalDevice(null), new Dimensions(640, 480));
 		}
 
 		@Test

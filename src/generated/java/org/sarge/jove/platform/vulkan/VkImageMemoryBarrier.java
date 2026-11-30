@@ -6,7 +6,7 @@ import java.lang.foreign.*;
 
 import org.sarge.jove.foreign.NativeStructure;
 import org.sarge.jove.common.Handle;
-import org.sarge.jove.util.EnumMask;
+import org.sarge.jove.util.BitField;
 import org.sarge.jove.platform.vulkan.*;
 
 /**
@@ -16,8 +16,8 @@ import org.sarge.jove.platform.vulkan.*;
 public class VkImageMemoryBarrier implements NativeStructure {
 	public VkStructureType sType;
 	public Handle pNext;
-	public EnumMask<VkAccessFlags> srcAccessMask;
-	public EnumMask<VkAccessFlags> dstAccessMask;
+	public BitField<VkAccessFlags> srcAccessMask;
+	public BitField<VkAccessFlags> dstAccessMask;
 	public VkImageLayout oldLayout;
 	public VkImageLayout newLayout;
 	public int srcQueueFamilyIndex;

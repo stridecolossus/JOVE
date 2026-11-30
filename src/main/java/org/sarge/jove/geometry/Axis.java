@@ -50,7 +50,7 @@ public class Axis extends Normal {
 	 */
 	public Matrix rotation(float angle, CosineFunction function) {
 		// Init matrix
-		final var builder = new Matrix.Builder(4).identity();
+		final var builder = new Matrix.Builder().identity();
 		final float sin = function.sin(angle);
 		final float cos = function.cos(angle);
 
@@ -99,14 +99,15 @@ public class Axis extends Normal {
 	 * Selects the cardinal axis corresponding to the <i>minimal component</i> of the given vector.
 	 * For example the vector {@code 1,0,2} corresponds to the Y axis.
 	 * This operation is generally used to construct an arbitrary local coordinate system about a given vector.
+	 * @param vector Vector
 	 * @return Cardinal axis
 	 */
-	public static Axis minimal(Vector vec) {
-		if(vec.x < vec.y) {
-			return vec.x < vec.z ? X : Z;
+	public static Axis minimal(Vector vector) {
+		if(vector.x < vector.y) {
+			return vector.x < vector.z ? X : Z;
 		}
 		else {
-			return vec.y < vec.z ? Y : Z;
+			return vector.y < vector.z ? Y : Z;
 		}
 	}
 }

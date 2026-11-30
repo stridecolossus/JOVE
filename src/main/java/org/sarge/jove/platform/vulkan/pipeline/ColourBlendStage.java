@@ -7,7 +7,7 @@ import java.util.*;
 
 import org.sarge.jove.common.Colour;
 import org.sarge.jove.platform.vulkan.*;
-import org.sarge.jove.util.EnumMask;
+import org.sarge.jove.util.BitField;
 
 /**
  * The <i>colour blend stage</i> configures the colour blending fixed function of the pipeline.
@@ -183,7 +183,7 @@ public class ColourBlendStage {
 			info.srcAlphaBlendFactor = alpha.source;
 			info.dstAlphaBlendFactor = alpha.destination;
 			info.alphaBlendOp = alpha.operation;
-			info.colorWriteMask = new EnumMask<>(mask);
+			info.colorWriteMask = new BitField<>(mask);
 			return info;
 		}
 

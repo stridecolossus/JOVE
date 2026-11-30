@@ -10,6 +10,7 @@ import org.sarge.jove.foreign.*;
 import org.sarge.jove.platform.desktop.Window;
 import org.sarge.jove.platform.vulkan.*;
 import org.sarge.jove.platform.vulkan.core.*;
+import org.sarge.jove.platform.vulkan.core.PhysicalDevice.Selector;
 import org.sarge.jove.platform.vulkan.core.WorkQueue.Family;
 
 /**
@@ -63,6 +64,15 @@ public class VulkanSurface extends AbstractNativeObject {
 		final var supported = new IntegerReference();
 		library.vkGetPhysicalDeviceSurfaceSupportKHR(device, family.index(), this, supported);
 		return NativeBooleanTransformer.isTrue(supported.get());
+	}
+
+	/**
+	 * Helper.
+	 * Creates a selector for physical devices that support presentation to this surface.
+	 * @return Presentation selector
+	 */
+	public Selector presentation() {
+		return new Selector(this::isPresentationSupported);
 	}
 
 	@Override

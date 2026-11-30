@@ -6,7 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import java.lang.foreign.*;
 
 import org.junit.jupiter.api.*;
-import org.sarge.jove.common.Handle;
 import org.sarge.jove.foreign.NativeReference.NativeReferenceTransformer;
 
 class PointerTest {
@@ -29,15 +28,12 @@ class PointerTest {
 	@Test
 	void empty() {
 		assertEquals(null, pointer.get());
-		assertEquals(null, pointer.handle());
 	}
 
 	@Test
 	void set() {
-		final var address = MemorySegment.ofAddress(2);
-		pointer.set(address);
-		assertEquals(address, pointer.get());
-		assertEquals(new Handle(address), pointer.handle());
+		pointer.set(42);
+		assertEquals(MemorySegment.ofAddress(42), pointer.get());
 	}
 
 	@Test
@@ -46,14 +42,12 @@ class PointerTest {
 		final var address = MemorySegment.ofAddress(3);
 		allocated.set(ADDRESS, 0L, address);
 		assertEquals(address, pointer.get());
-		assertEquals(new Handle(address), pointer.handle());
 	}
 
 	@Test
 	void none() {
 		transformer.marshal(pointer, allocator);
 		assertEquals(MemorySegment.NULL, pointer.get());
-		assertEquals(null, pointer.handle());
 	}
 
 	@Test

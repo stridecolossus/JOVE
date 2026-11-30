@@ -6,7 +6,7 @@ import java.lang.foreign.*;
 
 import org.sarge.jove.foreign.NativeStructure;
 import org.sarge.jove.common.Handle;
-import org.sarge.jove.util.EnumMask;
+import org.sarge.jove.util.BitField;
 import org.sarge.jove.platform.vulkan.*;
 
 /**
@@ -14,9 +14,9 @@ import org.sarge.jove.platform.vulkan.*;
  * This class has been code-generated.
  */
 public class VkFormatProperties implements NativeStructure {
-	public EnumMask<VkFormatFeatureFlags> linearTilingFeatures;
-	public EnumMask<VkFormatFeatureFlags> optimalTilingFeatures;
-	public EnumMask<VkFormatFeatureFlags> bufferFeatures;
+	public BitField<VkFormatFeatureFlags> linearTilingFeatures;
+	public BitField<VkFormatFeatureFlags> optimalTilingFeatures;
+	public BitField<VkFormatFeatureFlags> bufferFeatures;
 
 	@Override
 	public GroupLayout layout() {

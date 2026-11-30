@@ -1,49 +1,59 @@
 package org.sarge.jove.platform.vulkan.core;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.sarge.jove.platform.vulkan.VkResult.VK_SUCCESS;
 
 import org.junit.jupiter.api.*;
 import org.sarge.jove.common.Handle;
 import org.sarge.jove.foreign.Pointer;
 import org.sarge.jove.platform.vulkan.*;
-import org.sarge.jove.util.*;
-import org.sarge.jove.util.Mockery.Mock;
+import org.sarge.jove.util.BitField;
 
 class FenceTest {
-	@SuppressWarnings("unused")
-	private static class MockFenceLibrary extends MockLibrary {
+
+	static class MockFenceLibrary implements Fence.Library {
+		public VkResult status = VK_SUCCESS;
+
+		@Override
 		public VkResult vkCreateFence(LogicalDevice device, VkFenceCreateInfo pCreateInfo, Handle pAllocator, Pointer pFence) {
 			assertEquals(VkStructureType.FENCE_CREATE_INFO, pCreateInfo.sType);
-			assertEquals(new EnumMask<>(VkFenceCreateFlags.SIGNALED), pCreateInfo.flags);
-			init(pFence);
-			return VkResult.VK_SUCCESS;
+			assertEquals(new BitField<>(VkFenceCreateFlags.SIGNALED), pCreateInfo.flags);
+			pFence.set(1);
+			return VK_SUCCESS;
 		}
 
+		@Override
 		public VkResult vkResetFences(LogicalDevice device, int fenceCount, Fence[] pFences) {
 			assertEquals(fenceCount, pFences.length);
-			return VkResult.VK_SUCCESS;
+			return VK_SUCCESS;
 		}
 
+		@Override
 		public VkResult vkWaitForFences(LogicalDevice device, int fenceCount, Fence[] pFences, boolean waitAll, long timeout) {
 			assertEquals(fenceCount, pFences.length);
 			assertEquals(true, waitAll);
 			assertEquals(Long.MAX_VALUE, timeout);
-			return VkResult.VK_SUCCESS;
+    		status = VkResult.VK_NOT_READY;
+			return VK_SUCCESS;
+		}
+
+		@Override
+		public int vkGetFenceStatus(LogicalDevice device, Fence fence) {
+			return status.value();
+		}
+
+		@Override
+		public void vkDestroyFence(LogicalDevice device, Fence fence, Handle pAllocator) {
 		}
 	}
 
 	private Fence fence;
-	private LogicalDevice device;
-	private Mockery mockery;
-	private Fence.Library library;
+	private MockFenceLibrary library;
 
 	@BeforeEach
 	void before() {
-		mockery = new Mockery(Fence.Library.class);
-		mockery.implement(new MockFenceLibrary());
-		library = mockery.proxy();
-		device = new MockLogicalDevice(library);
-		fence = Fence.create(device, VkFenceCreateFlags.SIGNALED); //new Fence(new Handle(2), device);
+		library = new MockFenceLibrary();
+		fence = Fence.create(new MockLogicalDevice(library), VkFenceCreateFlags.SIGNALED);
 	}
 
 	@Test
@@ -53,28 +63,21 @@ class FenceTest {
 
 	@Nested
 	class StatusTest {
-		private Mock mock;
-
-		@BeforeEach
-		void before() {
-			mock = mockery.mock("vkGetFenceStatus");
-		}
-
     	@Test
     	void signalled() {
-    		mock.result(VkResult.VK_SUCCESS.value());
+    		library.status = VK_SUCCESS;
     		assertTrue(fence.signalled());
     	}
 
     	@Test
     	void waiting() {
-    		mock.result(VkResult.VK_NOT_READY.value());
+    		library.status = VkResult.VK_NOT_READY;
     		assertFalse(fence.signalled());
     	}
 
     	@Test
     	void invalid() {
-    		mock.result(VkResult.VK_ERROR_DEVICE_LOST.value());
+    		library.status = VkResult.VK_ERROR_DEVICE_LOST;
     		assertThrows(VulkanException.class, () -> fence.signalled());
     	}
 	}
@@ -82,19 +85,18 @@ class FenceTest {
 	@Test
 	void reset() {
 		fence.reset();
-		assertEquals(1, mockery.mock("vkResetFences").count());
+		// TODO
 	}
 
 	@Test
 	void waitReady() {
 		fence.waitReady();
-		assertEquals(1, mockery.mock("vkWaitForFences").count());
+		assertEquals(VkResult.VK_NOT_READY, library.status);
 	}
 
 	@Test
 	void destroy() {
 		fence.destroy();
 		assertTrue(fence.isDestroyed());
-		assertEquals(1, mockery.mock("vkDestroyFence").count());
 	}
 }

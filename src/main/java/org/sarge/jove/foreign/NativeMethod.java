@@ -8,14 +8,14 @@ import java.util.*;
 import java.util.function.Function;
 
 /**
- * A <i>native method</i> composes an FFM method handle and transformers for its return type and parameters.
+ * A <i>native method</i> composes an FFM method handle and the transformers for its signature.
  * @see Transformer
  * @author Sarge
  */
-public class NativeMethod {
+@SuppressWarnings("rawtypes")
+class NativeMethod {
 	private final MethodHandle handle;
 	private final Function<Object, ?> returns;
-	@SuppressWarnings("rawtypes")
 	private final Transformer[] parameters;
 
 	/**
@@ -26,8 +26,7 @@ public class NativeMethod {
 	 * @throws IllegalArgumentException if a {@link #returns} transformer is not configured for a method with a return type
 	 * @throws IllegalArgumentException if the number of {@link #parameters} does not match the native method
 	 */
-	@SuppressWarnings("rawtypes")
-	public NativeMethod(MethodHandle handle, Transformer returns, List<Transformer> parameters) {
+	NativeMethod(MethodHandle handle, Transformer returns, List<Transformer> parameters) {
 		final MethodType signature = handle.type();
 		if(parameters.size() != signature.parameterCount()) {
 			throw new IllegalArgumentException("Mismatched number of transformers for method signature");
@@ -45,7 +44,7 @@ public class NativeMethod {
 	 * @return Return value unmarshalling function
 	 * @throws IllegalArgumentError if the function is missing or superfluous
 	 */
-	@SuppressWarnings({"rawtypes", "unchecked"})
+	@SuppressWarnings("unchecked")
 	private static Function<Object, ?> returns(Class<?> type, Transformer returns) {
 		if(type == void.class) {
 			if(Objects.nonNull(returns)) {
@@ -115,12 +114,12 @@ public class NativeMethod {
 	 * @param arg Domain arguments
 	 * @return Transformed arguments
 	 */
-	@SuppressWarnings("resource")
+	@SuppressWarnings({"resource", "unchecked"})
 	private Object[] marshal(Object[] args) {
 		final var allocator = Arena.ofAuto();
 		final Object[] foreign = new Object[args.length];
 		for(int n = 0; n < args.length; ++n) {
-			foreign[n] = Transformer.marshal(args[n], parameters[n], allocator);
+			foreign[n] = parameters[n].marshal(args[n], allocator);
 		}
 		return foreign;
 	}
@@ -144,24 +143,25 @@ public class NativeMethod {
 			}
 
 			// Overwrite by-reference arguments
-			if(parameters[n] instanceof UpdateTransformer) {
-				parameters[n].update().accept(foreign[n], args[n]);
-			}
+//			if(parameters[n] instanceof UpdateTransformer) {
+//				// TODO
+//				//parameters[n].update().accept(foreign[n], args[n]);
+//			}
 		}
 	}
 
-	@Override
-	public int hashCode() {
-		return handle.hashCode();
-	}
-
-	@Override
-	public boolean equals(Object obj) {
-		return
-				(obj == this) ||
-				(obj instanceof NativeMethod that) &&
-				this.handle.equals(that.handle);
-	}
+//	@Override
+//	public int hashCode() {
+//		return handle.hashCode();
+//	}
+//
+//	@Override
+//	public boolean equals(Object obj) {
+//		return
+//				(obj == this) ||
+//				(obj instanceof NativeMethod that) &&
+//				this.handle.equals(that.handle);
+//	}
 
 	@Override
 	public String toString() {

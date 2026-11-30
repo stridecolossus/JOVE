@@ -11,7 +11,7 @@ import org.sarge.jove.platform.vulkan.core.*;
 import org.sarge.jove.platform.vulkan.core.Command.Buffer;
 import org.sarge.jove.platform.vulkan.pipeline.PushConstant.Range;
 import org.sarge.jove.platform.vulkan.render.DescriptorSet;
-import org.sarge.jove.util.EnumMask;
+import org.sarge.jove.util.BitField;
 
 /**
  * A <i>pipeline layout</i> specifies the resources used by a pipeline.
@@ -135,6 +135,6 @@ public class PipelineLayout extends VulkanObject {
 		 * @param size					Size of the range (bytes)
 		 * @param pValues				Push constants data buffer
 		 */
-		void vkCmdPushConstants(Buffer commandBuffer, PipelineLayout layout, EnumMask<VkShaderStageFlags> stageFlags, int offset, int size, Handle pValues);
+		void vkCmdPushConstants(Buffer commandBuffer, PipelineLayout layout, BitField<VkShaderStageFlags> stageFlags, int offset, int size, Handle pValues);
 	}
 }

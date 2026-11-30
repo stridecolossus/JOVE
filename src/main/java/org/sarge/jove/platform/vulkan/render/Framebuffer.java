@@ -11,7 +11,7 @@ import org.sarge.jove.platform.vulkan.core.*;
 import org.sarge.jove.platform.vulkan.core.Command.Buffer;
 import org.sarge.jove.platform.vulkan.image.*;
 import org.sarge.jove.platform.vulkan.present.Swapchain;
-import org.sarge.jove.util.EnumMask;
+import org.sarge.jove.util.BitField;
 
 /**
  * A <i>frame buffer</i> is the target for a {@link RenderPass}.
@@ -177,7 +177,7 @@ public class Framebuffer extends VulkanObject {
 			// Build descriptor
 			final var info = new VkFramebufferCreateInfo();
 			info.sType = VkStructureType.FRAMEBUFFER_CREATE_INFO;
-			info.flags = new EnumMask<>();
+			info.flags = new BitField<>();
 			info.renderPass = pass.handle();
 			info.attachmentCount = views.size();
 			info.pAttachments = NativeObject.handles(views);

@@ -21,7 +21,7 @@ public class ImageCopyCommand implements Command {
 	 * @param library			Image library
 	 * @return Copy command
 	 */
-	public static ImageCopyCommand of(Image source, Image destination, Image.Library library) {
+	public static ImageCopyCommand of(Image source, Image destination, Image.ImageLibrary library) {
 		final Descriptor descriptor = source.descriptor();
 		// TODO - check same extents?
 		final CopyRegion region = new CopyRegion(descriptor, Extents.ZERO, descriptor, Extents.ZERO, descriptor.extents());
@@ -31,7 +31,7 @@ public class ImageCopyCommand implements Command {
 	private final Image source, destination;
 	private final VkImageLayout srcLayout, destLayout;
 	private final VkImageCopy[] regions;
-	private final Image.Library library;
+	private final Image.ImageLibrary library;
 
 	/**
 	 * Constructor.
@@ -42,7 +42,7 @@ public class ImageCopyCommand implements Command {
 	 * @param regions			Copy regions
 	 * @param library			Image library
 	 */
-	private ImageCopyCommand(Image source, Image destination, VkImageLayout srcLayout, VkImageLayout destLayout, List<VkImageCopy> regions, Image.Library library) {
+	private ImageCopyCommand(Image source, Image destination, VkImageLayout srcLayout, VkImageLayout destLayout, List<VkImageCopy> regions, Image.ImageLibrary library) {
 		this.source = requireNonNull(source);
 		this.destination = requireNonNull(destination);
 		this.srcLayout = requireNonNull(srcLayout);
@@ -158,7 +158,7 @@ public class ImageCopyCommand implements Command {
 		 * @return Copy command
 		 * @throws IllegalArgumentException if no copy regions have been configured
 		 */
-		public ImageCopyCommand build(Image.Library library) {
+		public ImageCopyCommand build(Image.ImageLibrary library) {
 			if(regions.isEmpty()) {
 				throw new IllegalArgumentException("No copy regions specified");
 			}

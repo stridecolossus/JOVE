@@ -7,14 +7,14 @@ import java.util.Objects;
 import java.util.function.Function;
 
 /**
- * A <i>native reference</i> is a template implementation for a <i>by reference</i> parameter with an <i>atomic</i> type, i.e. a primitive value or a simple pointer.
+ * A <i>native reference</i> is a template implementation for <i>by reference</i> parameters with an <i>atomic</i> type, i.e. a primitive value or a simple pointer.
  * @param <T> Data type
  * @author Sarge
  */
 public abstract class NativeReference<T> {
 	private final AddressLayout layout;
-	private MemorySegment address;
-	private T value;
+	private MemorySegment address; // TODO - sync?
+	private T value; // TODO - ditto?
 
 	/**
 	 * Constructor.
@@ -59,7 +59,7 @@ public abstract class NativeReference<T> {
 	}
 
 	/**
-	 * Allocates this reference.
+	 * Allocates this reference on-demand.
 	 * @param allocator Allocator
 	 * @return Pointer
 	 */
@@ -91,14 +91,15 @@ public abstract class NativeReference<T> {
 	/**
 	 * Transformer for native references.
 	 */
-	public static class NativeReferenceTransformer implements Transformer<NativeReference<?>, MemorySegment> {
+	@SuppressWarnings("rawtypes")
+	public static class NativeReferenceTransformer extends AbstractReferenceTransformer<NativeReference> {
 		@Override
-		public MemorySegment marshal(NativeReference<?> ref, SegmentAllocator allocator) {
+		public MemorySegment marshalNonNull(NativeReference ref, SegmentAllocator allocator) {
 			return ref.allocate(allocator);
 		}
 
 		@Override
-		public Function<MemorySegment, NativeReference<?>> unmarshal() {
+		public Function<MemorySegment, NativeReference> unmarshal() {
 			throw new UnsupportedOperationException();
 		}
 	}

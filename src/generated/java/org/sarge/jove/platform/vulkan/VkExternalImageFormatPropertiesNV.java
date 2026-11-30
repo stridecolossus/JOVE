@@ -6,7 +6,7 @@ import java.lang.foreign.*;
 
 import org.sarge.jove.foreign.NativeStructure;
 import org.sarge.jove.common.Handle;
-import org.sarge.jove.util.EnumMask;
+import org.sarge.jove.util.BitField;
 import org.sarge.jove.platform.vulkan.*;
 
 /**
@@ -15,9 +15,9 @@ import org.sarge.jove.platform.vulkan.*;
  */
 public class VkExternalImageFormatPropertiesNV implements NativeStructure {
 	public VkImageFormatProperties imageFormatProperties;
-	public EnumMask<VkExternalMemoryFeatureFlagsNV> externalMemoryFeatures;
-	public EnumMask<VkExternalMemoryHandleTypeFlagsNV> exportFromImportedHandleTypes;
-	public EnumMask<VkExternalMemoryHandleTypeFlagsNV> compatibleHandleTypes;
+	public BitField<VkExternalMemoryFeatureFlagsNV> externalMemoryFeatures;
+	public BitField<VkExternalMemoryHandleTypeFlagsNV> exportFromImportedHandleTypes;
+	public BitField<VkExternalMemoryHandleTypeFlagsNV> compatibleHandleTypes;
 
 	@Override
 	public GroupLayout layout() {

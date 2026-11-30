@@ -8,7 +8,7 @@ import org.junit.jupiter.api.*;
 import org.sarge.jove.platform.vulkan.*;
 import org.sarge.jove.platform.vulkan.memory.MockAllocator;
 import org.sarge.jove.platform.vulkan.present.MockSwapchain;
-import org.sarge.jove.util.EnumMask;
+import org.sarge.jove.util.BitField;
 
 class SubpassTest {
 	private Subpass subpass;
@@ -26,7 +26,7 @@ class SubpassTest {
 	void description() {
 		// Check subpass descriptor
 		final VkSubpassDescription description = subpass.description(List.of(colour, depth));
-		assertEquals(new EnumMask<>(), description.flags);
+		assertEquals(new BitField<>(), description.flags);
 		assertEquals(VkPipelineBindPoint.GRAPHICS, description.pipelineBindPoint);
 		assertEquals(1, description.colorAttachmentCount);
 		assertEquals(1, description.pColorAttachments.length);

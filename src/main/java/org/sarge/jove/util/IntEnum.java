@@ -5,7 +5,6 @@ import static java.util.stream.Collectors.toMap;
 
 import java.lang.foreign.*;
 import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 
 import org.sarge.jove.foreign.Transformer;
@@ -15,9 +14,9 @@ import org.sarge.jove.foreign.Transformer;
  * <p>
  * The {@link #value()} method maps an enumeration constant to its underlying native value.
  * <p>
- * An integer enumeration can be treated as bidirectional using the {@link ReverseMapping} class.
+ * An integer enumeration can be inverted using the {@link ReverseMapping} class.
  * <p>
- * @see EnumMask
+ * @see BitField
  * @author Sarge
  */
 public interface IntEnum {
@@ -28,24 +27,11 @@ public interface IntEnum {
 
 	/**
 	 * The <i>reverse mapping</i> is the inverse of this enumeration, i.e. maps a native integer <i>to</i> the corresponding enumeration constant.
-	 * Note that duplicate values (i.e. synonyms) are silently ignored by this implementation.
+	 * Note that duplicate values (i.e. synonyms or aliases) are silently ignored by this implementation.
 	 * @param <E> Integer enumeration
 	 * @see #defaultValue()
 	 */
 	class ReverseMapping<E extends IntEnum> {
-		private static final Map<Class<?>, ReverseMapping<?>> CACHE = new ConcurrentHashMap<>();
-
-		/**
-		 * Looks up the reverse mapping for the given enumeration.
-		 * @param <E> Enumeration
-		 * @param type Enumeration type
-		 * @return Reverse mapping
-		 */
-		@SuppressWarnings("unchecked")
-		public static <E extends IntEnum> ReverseMapping<E> mapping(Class<E> type) {
-			return (ReverseMapping<E>) CACHE.computeIfAbsent(type, ReverseMapping::new);
-		}
-
 		private final Map<Integer, E> map;
 		private final E def;
 
@@ -53,14 +39,14 @@ public interface IntEnum {
 		 * Constructor.
 		 * @param type Integer enumeration type
 		 */
-		private ReverseMapping(Class<E> type) {
+		public ReverseMapping(Class<E> type) {
 			final E[] array = type.getEnumConstants();
 			this.map = Arrays.stream(array).collect(toMap(IntEnum::value, Function.identity(), (value, _) -> value));
 			this.def = map.getOrDefault(0, array[0]);
 		}
 
 		/**
-		 * The <i>default value</i> is the constant with a value of {@code zero} if present <b>or</b> arbitrarily the <b>first</b> entry in the enumeration.
+		 * The <i>default value</i> is the constant with a value of {@code zero} (if present) <b>or</b> arbitrarily the <b>first</b> entry in the enumeration.
 		 * @return Default value for this enumeration
 		 */
 		public E defaultValue() {
@@ -78,8 +64,8 @@ public interface IntEnum {
 			if(constant == null) {
 				// TODO
 //				System.err.println(String.format("Invalid enumeration literal: value=%d enum=%s", value, def.getClass()));
-//				throw new IllegalArgumentException(String.format("Invalid enumeration literal: value=%d enum=%s", value, def.getClass()));
-				return def;
+				throw new IllegalArgumentException(String.format("Invalid enumeration literal: value=%d enum=%s", value, def.getClass()));
+//				return def;
 			}
 			return constant;
 		}
@@ -93,10 +79,10 @@ public interface IntEnum {
 
 		/**
 		 * Constructor.
-		 * @param type Enumeration type
+		 * @param type Enumeration class
 		 */
 		public IntEnumTransformer(Class<? extends IntEnum> type) {
-			this.mapping = ReverseMapping.mapping(type);
+			this.mapping = new ReverseMapping<>(type);
 		}
 
 		@Override
@@ -106,26 +92,17 @@ public interface IntEnum {
 
 		@Override
 		public Integer marshal(IntEnum e, SegmentAllocator allocator) {
-			return e.value();
-		}
-
-		@Override
-		public Integer empty() {
-			return mapping.defaultValue().value();
+			if(e == null) {
+				return mapping.defaultValue().value();
+			}
+			else {
+				return e.value();
+			}
 		}
 
 		@Override
 		public Function<Integer, IntEnum> unmarshal() {
-			return this::unmarshal;
-		}
-
-		private IntEnum unmarshal(Integer value) {
-			if(value == 0) {
-				return mapping.defaultValue();
-			}
-			else {
-				return mapping.map(value);
-			}
+			return mapping::map;
 		}
 	}
 }

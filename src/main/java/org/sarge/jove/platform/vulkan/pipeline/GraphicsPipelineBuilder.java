@@ -11,7 +11,7 @@ import org.sarge.jove.platform.vulkan.*;
 import org.sarge.jove.platform.vulkan.core.LogicalDevice;
 import org.sarge.jove.platform.vulkan.pipeline.Pipeline.Library;
 import org.sarge.jove.platform.vulkan.render.RenderPass;
-import org.sarge.jove.util.EnumMask;
+import org.sarge.jove.util.BitField;
 
 /**
  * A <i>graphics pipeline builder</i> creates a rendering pipeline.
@@ -209,7 +209,7 @@ public class GraphicsPipelineBuilder {
 		// Init descriptor
 		final var info = new VkGraphicsPipelineCreateInfo();
 		info.sType = VkStructureType.GRAPHICS_PIPELINE_CREATE_INFO;
-		info.flags = new EnumMask<>(flags);
+		info.flags = new BitField<>(flags);
 		info.layout = layout.handle();
 		info.renderPass = pass.handle();
 		info.subpass = 0; // TODO

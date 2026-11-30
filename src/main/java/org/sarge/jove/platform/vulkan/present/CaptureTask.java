@@ -57,7 +57,7 @@ public class CaptureTask {
 		final Instance instance = new Instance(image);
 
 		// Build screenshot task
-		final var buffer = pool
+		final var task = pool
 				.allocate()
 				.begin(VkCommandBufferUsageFlags.ONE_TIME_SUBMIT)
 					.add(instance.destination())
@@ -67,8 +67,8 @@ public class CaptureTask {
 					.add(instance.restore())
 				.end();
 
-		// Submit and wait for screenshot
-		Work.submit(buffer);
+		// Execute screenshot and block until completed
+		Work.submit(task);
 
 		return instance.screenshot;
 	}

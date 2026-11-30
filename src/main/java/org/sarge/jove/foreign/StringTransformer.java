@@ -7,9 +7,9 @@ import java.util.function.Function;
  * The <i>string transformer</i> marshals a Java string to/from a native pointer to a null-terminated character-array.
  * @author Sarge
  */
-public class StringTransformer implements Transformer<String, MemorySegment> {
+public class StringTransformer extends AbstractReferenceTransformer<String> {
 	@Override
-	public MemorySegment marshal(String str, SegmentAllocator allocator) {
+	protected MemorySegment marshalNonNull(String str, SegmentAllocator allocator) {
 		// TODO - soft(?) cache
 		return allocator.allocateFrom(str);
 	}
@@ -22,7 +22,7 @@ public class StringTransformer implements Transformer<String, MemorySegment> {
 	/**
 	 * Helper.
 	 * Unmarshals an off-heap string.
-	 * @param address Off-heap memory
+	 * @param address Off-heap string
 	 * @return Unmarshalled string
 	 */
 	public static String unmarshal(MemorySegment address) {

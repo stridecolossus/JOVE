@@ -35,7 +35,7 @@ class AxisAngleTest {
 
 	@Test
 	void rotate() {
-		assertEquals(new Vector(0, 1, 0), rotation.rotate(new Vector(1, 0, 0)));
+		assertEquals(new Vector(0, 1, 0), rotation.rotate(new Vector(1, 0, 0), CosineFunction.DEFAULT));
 	}
 
 	@Test

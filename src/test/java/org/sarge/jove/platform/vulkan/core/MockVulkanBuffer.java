@@ -7,7 +7,7 @@ import org.sarge.jove.platform.vulkan.VkBufferUsageFlags;
 import org.sarge.jove.platform.vulkan.memory.MockDeviceMemory;
 
 public class MockVulkanBuffer extends VulkanBuffer {
-	public MockVulkanBuffer(LogicalDevice device, long length, VkBufferUsageFlags... usage) {
+	public MockVulkanBuffer(LogicalDevice device, VkBufferUsageFlags usage, long length) {
 		super(new Handle(1), device, Set.of(usage), new MockDeviceMemory(length), length);
 	}
 }

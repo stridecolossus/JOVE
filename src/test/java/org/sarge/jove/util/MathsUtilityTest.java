@@ -5,7 +5,7 @@ import static org.sarge.jove.util.MathsUtility.*;
 
 import org.junit.jupiter.api.Test;
 
-class MathsUtilityTest {
+public class MathsUtilityTest {
 	public static void assertApproxEquals(float expected, float actual) {
 		if(!isApproxEqual(expected, actual)) {
 			fail(String.format("Not approximately equal: expected=%f, actual=%f", expected, actual));

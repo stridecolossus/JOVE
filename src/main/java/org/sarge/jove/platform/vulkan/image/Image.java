@@ -155,7 +155,7 @@ public interface Image extends NativeObject, TransientObject {
 	/**
 	 * Vulkan image library.
 	 */
-	interface Library {
+	interface ImageLibrary {
 		/**
 		 * Creates an image.
 		 * @param device			Logical device

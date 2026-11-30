@@ -1,6 +1,7 @@
 package org.sarge.jove.control;
 
 import static java.util.Objects.requireNonNull;
+import static org.sarge.jove.control.Playable.State.STOPPED;
 import static org.sarge.jove.util.Validation.requireOneOrMore;
 
 import java.time.Duration;
@@ -55,14 +56,14 @@ public class Animator extends AbstractPlayable implements Frame.Listener {
 	 * @return Animation duration
 	 */
 	public Duration duration() {
-		return Duration.ofMillis(duration);
+		return Duration.ofNanos(duration);
 	}
 
 	/**
 	 * @return Current animation position expressed as a percentile
 	 */
 	public Duration time() {
-		return Duration.ofMillis(time);
+		return Duration.ofNanos(time);
 	}
 
 	/**
@@ -114,6 +115,20 @@ public class Animator extends AbstractPlayable implements Frame.Listener {
 			System.out.println("********* ZERO");
 		}
 
+		time += elapsed * speed;
+
+		if(time > duration) {
+			if(repeat) {
+				time = time % duration;
+			}
+			else {
+				time = duration;
+				state(STOPPED);
+			}
+		}
+
+		animation.set(time * scale);
+
 //		if(!repeat && (elapsed > duration)) { // TODO - surely this should be time + elapsed > duration?
 //			// Stop at end of duration if not repeating
 //			state(State.STOPPED);
@@ -121,10 +136,10 @@ public class Animator extends AbstractPlayable implements Frame.Listener {
 //			animation.set(1);
 //		}
 //		else {
-			// Otherwise quantise animation time by duration
-			time += elapsed * speed;
-			time = time % duration;
-			animation.set(time * scale);
+//			// Otherwise quantise animation time by duration
+//			time += elapsed * speed;
+//			time = time % duration;
+//			animation.set(time * scale);
 //		}
 	}
 

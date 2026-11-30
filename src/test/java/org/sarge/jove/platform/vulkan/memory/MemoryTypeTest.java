@@ -9,7 +9,7 @@ import java.util.Set;
 import org.junit.jupiter.api.*;
 import org.sarge.jove.platform.vulkan.*;
 import org.sarge.jove.platform.vulkan.memory.MemoryType.Heap;
-import org.sarge.jove.util.EnumMask;
+import org.sarge.jove.util.BitField;
 
 class MemoryTypeTest {
 	private MemoryType type;
@@ -42,12 +42,12 @@ class MemoryTypeTest {
 		// Create heap
 		final var heap = new VkMemoryHeap();
 		heap.size = 1;
-		heap.flags = new EnumMask<>(DEVICE_LOCAL);
+		heap.flags = new BitField<>(DEVICE_LOCAL);
 
 		// Create memory type
 		final var info = new VkMemoryType();
 		info.heapIndex = 0;
-		info.propertyFlags = new EnumMask<>(HOST_VISIBLE);
+		info.propertyFlags = new BitField<>(HOST_VISIBLE);
 
 		// Create memory properties descriptor
 		final var props = new VkPhysicalDeviceMemoryProperties();

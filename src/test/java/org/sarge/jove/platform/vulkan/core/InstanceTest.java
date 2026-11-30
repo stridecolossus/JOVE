@@ -1,6 +1,7 @@
 package org.sarge.jove.platform.vulkan.core;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.sarge.jove.platform.vulkan.VkResult.VK_SUCCESS;
 
 import java.util.Optional;
 
@@ -8,10 +9,9 @@ import org.junit.jupiter.api.*;
 import org.sarge.jove.common.Handle;
 import org.sarge.jove.foreign.*;
 import org.sarge.jove.platform.vulkan.*;
-import org.sarge.jove.util.MockLibrary;
 
 class InstanceTest {
-	static class MockInstanceLibrary extends MockLibrary implements Instance.Library {
+	static class MockInstanceLibrary implements Instance.Library {
 		private Handle function;
 
 		@Override
@@ -36,8 +36,8 @@ class InstanceTest {
 			assertEquals(new Version(1, 1, 0).toInteger(), app.apiVersion);
 
 			// Create instance
-			init(pInstance);
-			return VkResult.VK_SUCCESS;
+			pInstance.set(2);
+			return VK_SUCCESS;
 		}
 
 		@Override
@@ -47,15 +47,15 @@ class InstanceTest {
 		@Override
 		public VkResult vkEnumerateInstanceExtensionProperties(String pLayerName, IntegerReference pPropertyCount, VkExtensionProperties[] pProperties) {
 			pPropertyCount.set(1);
-			init(pProperties, new VkExtensionProperties());
-			return VkResult.VK_SUCCESS;
+			pProperties = new VkExtensionProperties[1];
+			return VK_SUCCESS;
 		}
 
 		@Override
 		public VkResult vkEnumerateInstanceLayerProperties(IntegerReference pPropertyCount, VkLayerProperties[] pProperties) {
 			pPropertyCount.set(1);
-			init(pProperties, new VkLayerProperties());
-			return VkResult.VK_SUCCESS;
+			pProperties = new VkLayerProperties[1];
+			return VK_SUCCESS;
 		}
 
 		@Override
@@ -118,13 +118,11 @@ class InstanceTest {
 	void extensions() {
 		final VkExtensionProperties[] extensions = Instance.extensions(library, null);
 		assertEquals(1, extensions.length);
-		assertNotNull(extensions[0]);
 	}
 
 	@Test
 	void layers() {
 		final VkLayerProperties[] layers = Instance.layers(library);
 		assertEquals(1, layers.length);
-		assertNotNull(layers[0]);
 	}
 }

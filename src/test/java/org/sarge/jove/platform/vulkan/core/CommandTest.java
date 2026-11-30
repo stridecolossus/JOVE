@@ -3,6 +3,7 @@ package org.sarge.jove.platform.vulkan.core;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.sarge.jove.platform.vulkan.VkCommandBufferResetFlags.RELEASE_RESOURCES;
 import static org.sarge.jove.platform.vulkan.VkCommandBufferUsageFlags.RENDER_PASS_CONTINUE;
+import static org.sarge.jove.platform.vulkan.VkResult.VK_SUCCESS;
 import static org.sarge.jove.platform.vulkan.core.Command.Buffer.Stage.*;
 
 import java.util.*;
@@ -14,19 +15,21 @@ import org.sarge.jove.platform.vulkan.*;
 import org.sarge.jove.platform.vulkan.core.Command.*;
 import org.sarge.jove.platform.vulkan.core.Command.Buffer.Stage;
 import org.sarge.jove.platform.vulkan.core.WorkQueue.Family;
-import org.sarge.jove.util.*;
+import org.sarge.jove.util.BitField;
 
+public // TODO
 class CommandTest {
-	static class MockCommandLibrary extends MockLibrary implements Command.Library {
+
+	public static class MockCommandLibrary implements Command.Library {
 		private Stage stage = INITIAL;
 
 		@Override
 		public VkResult vkCreateCommandPool(LogicalDevice device, VkCommandPoolCreateInfo pCreateInfo, Handle pAllocator, Pointer pCommandPool) {
 			assertEquals(VkStructureType.COMMAND_POOL_CREATE_INFO, pCreateInfo.sType);
-			assertEquals(new EnumMask<>(VkCommandPoolCreateFlags.RESET_COMMAND_BUFFER), pCreateInfo.flags);
+			assertEquals(new BitField<>(VkCommandPoolCreateFlags.RESET_COMMAND_BUFFER), pCreateInfo.flags);
 			assertEquals(0, pCreateInfo.queueFamilyIndex);
-			init(pCommandPool);
-			return VkResult.VK_SUCCESS;
+			pCommandPool.set(1);
+			return VK_SUCCESS;
 		}
 
 		@Override
@@ -34,17 +37,17 @@ class CommandTest {
 		}
 
 		@Override
-		public VkResult vkResetCommandPool(LogicalDevice device, Pool commandPool, EnumMask<VkCommandPoolResetFlags> flags) {
-			assertEquals(new EnumMask<>(VkCommandPoolResetFlags.RELEASE_RESOURCES), flags);
-			return VkResult.VK_SUCCESS;
+		public VkResult vkResetCommandPool(LogicalDevice device, Pool commandPool, BitField<VkCommandPoolResetFlags> flags) {
+			assertEquals(new BitField<>(VkCommandPoolResetFlags.RELEASE_RESOURCES), flags);
+			return VK_SUCCESS;
 		}
 
 		@Override
 		public VkResult vkAllocateCommandBuffers(LogicalDevice device, VkCommandBufferAllocateInfo pAllocateInfo, Handle[] pCommandBuffers) {
 			assertEquals(1, pAllocateInfo.commandBufferCount);
 			assertEquals(1, pCommandBuffers.length);
-			init(pCommandBuffers, new Handle(1));
-			return VkResult.VK_SUCCESS;
+			pCommandBuffers[0] = new Handle(1);
+			return VK_SUCCESS;
 		}
 
 		@Override
@@ -60,27 +63,27 @@ class CommandTest {
 				assertEquals(null, pBeginInfo.pInheritanceInfo);
 			}
 			else {
-				assertEquals(new EnumMask<>(RENDER_PASS_CONTINUE), pBeginInfo.flags);
+				assertEquals(new BitField<>(RENDER_PASS_CONTINUE), pBeginInfo.flags);
 				assertNotNull(pBeginInfo.pInheritanceInfo);
 			}
 			assertEquals(INITIAL, commandBuffer.stage());
 			stage = RECORDING;
-			return VkResult.VK_SUCCESS;
+			return VK_SUCCESS;
 		}
 
 		@Override
 		public VkResult vkEndCommandBuffer(Buffer commandBuffer) {
 			assertEquals(RECORDING, commandBuffer.stage());
 			stage = EXECUTABLE;
-			return VkResult.VK_SUCCESS;
+			return VK_SUCCESS;
 		}
 
 		@Override
-		public VkResult vkResetCommandBuffer(Buffer commandBuffer, EnumMask<VkCommandBufferResetFlags> flags) {
-			assertEquals(new EnumMask<>(RELEASE_RESOURCES), flags);
+		public VkResult vkResetCommandBuffer(Buffer commandBuffer, BitField<VkCommandBufferResetFlags> flags) {
+			assertEquals(new BitField<>(RELEASE_RESOURCES), flags);
 			assertEquals(EXECUTABLE, commandBuffer.stage());
 			stage = INITIAL;
-			return VkResult.VK_SUCCESS;
+			return VK_SUCCESS;
 		}
 
 		@Override
@@ -105,7 +108,7 @@ class CommandTest {
 				assertEquals(submit.waitSemaphoreCount, submit.pWaitSemaphores.length);
 			}
 
-			return VkResult.VK_SUCCESS;
+			return VK_SUCCESS;
 		}
 	}
 

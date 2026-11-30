@@ -44,7 +44,7 @@ class WindowTest {
 
 		@Override
 		public int glfwCreateWindowSurface(Handle instance, Window window, Handle allocator, Pointer surface) {
-			surface.set(MemorySegment.ofAddress(3));
+			surface.set(3);
 			return 0;
 		}
 

@@ -7,7 +7,6 @@ import java.util.*;
 
 import org.sarge.jove.common.*;
 import org.sarge.jove.foreign.*;
-import org.sarge.jove.foreign.Callback.CallbackTransformerFactory;
 
 /**
  * The <i>desktop</i> service manages windows and input devices implemented using the GLFW native library.
@@ -37,7 +36,7 @@ public class Desktop implements TransientObject {
 
 		// TODO
 		final var registry = DefaultRegistry.create();
-		registry.add(Callback.class, new CallbackTransformerFactory(registry));
+//		registry.register(Callback.class, new CallbackTransformerFactory(registry));
 
 		// Load native library
 		final var factory = new NativeLibraryFactory("C:/GLFW/lib-mingw-w64/glfw3.dll", registry); // TODO - name
@@ -134,7 +133,7 @@ public class Desktop implements TransientObject {
 	public List<String> extensions() {
 		final var count = new IntegerReference();
 		final Handle handle = library.glfwGetRequiredInstanceExtensions(count);
-		return AbstractArrayTransformer.unmarshal(handle.address(), count.get(), StringTransformer::unmarshal);
+		return handle.array(count.get(), StringTransformer::unmarshal);
 	}
 
 	@Override

@@ -11,20 +11,20 @@ import org.sarge.jove.common.Handle;
 import org.sarge.jove.foreign.*;
 import org.sarge.jove.platform.vulkan.*;
 import org.sarge.jove.platform.vulkan.core.DiagnosticHandler.*;
-import org.sarge.jove.util.*;
+import org.sarge.jove.util.BitField;
 
 class DiagnosticHandlerTest {
-	private class MockHandlerLibrary extends MockLibrary implements HandlerLibrary {
+	private class MockHandlerLibrary implements HandlerLibrary {
 		@Override
 		public VkResult vkCreateDebugUtilsMessengerEXT(Instance instance, VkDebugUtilsMessengerCreateInfoEXT pCreateInfo, Handle pAllocator, Pointer pHandler) {
 			assertEquals(VkStructureType.DEBUG_UTILS_MESSENGER_CREATE_INFO_EXT, pCreateInfo.sType);
 			assertEquals(0, pCreateInfo.flags);
-			assertEquals(new EnumMask<>(GENERAL_EXT, VALIDATION_EXT), pCreateInfo.messageType);
-			assertEquals(new EnumMask<>(WARNING_EXT, ERROR_EXT), pCreateInfo.messageSeverity);
+			assertEquals(new BitField<>(GENERAL_EXT, VALIDATION_EXT), pCreateInfo.messageType);
+			assertEquals(new BitField<>(WARNING_EXT, ERROR_EXT), pCreateInfo.messageSeverity);
 			assertNotNull(pCreateInfo.pfnUserCallback);
 			assertEquals(null, pCreateInfo.pUserData);
 			assertEquals(DiagnosticHandlerTest.this.instance, instance);
-			init(pHandler);
+			pHandler.set(1);
 			return VkResult.VK_SUCCESS;
 		}
 

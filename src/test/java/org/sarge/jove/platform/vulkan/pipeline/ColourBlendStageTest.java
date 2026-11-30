@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.*;
 import org.sarge.jove.platform.vulkan.*;
 import org.sarge.jove.platform.vulkan.pipeline.ColourBlendStage.ColourBlendAttachment;
-import org.sarge.jove.util.EnumMask;
+import org.sarge.jove.util.BitField;
 
 class ColourBlendStageTest {
 	private ColourBlendStage stage;
@@ -55,7 +55,7 @@ class ColourBlendStageTest {
 		// Check attachment
 		final VkPipelineColorBlendAttachmentState state = descriptor.pAttachments[0];
 		assertEquals(true, state.blendEnable);
-		assertEquals(new EnumMask<>(ColourBlendAttachment.DEFAULT_WRITE_MASK), state.colorWriteMask);
+		assertEquals(new BitField<>(ColourBlendAttachment.DEFAULT_WRITE_MASK), state.colorWriteMask);
 
 		// Check colour channels
 		assertEquals(VkBlendFactor.SRC_ALPHA, state.srcColorBlendFactor);
@@ -79,6 +79,6 @@ class ColourBlendStageTest {
 		// Check attachment
 		final VkPipelineColorBlendAttachmentState state = descriptor.pAttachments[0];
 		assertEquals(false, state.blendEnable);
-		assertEquals(new EnumMask<>(ColourBlendAttachment.DEFAULT_WRITE_MASK), state.colorWriteMask);
+		assertEquals(new BitField<>(ColourBlendAttachment.DEFAULT_WRITE_MASK), state.colorWriteMask);
 	}
 }

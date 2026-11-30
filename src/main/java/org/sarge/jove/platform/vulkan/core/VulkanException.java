@@ -30,7 +30,8 @@ public class VulkanException extends RuntimeException {
 
 	private static VkResult map(int code) {
 		try {
-			return ReverseMapping.mapping(VkResult.class).map(code);
+			final var mapping = new ReverseMapping<>(VkResult.class);
+			return mapping.map(code);
 		}
 		catch(IllegalArgumentException e) {
 			return VkResult.VK_ERROR_UNKNOWN;

@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.*;
 import org.sarge.jove.platform.vulkan.*;
-import org.sarge.jove.util.EnumMask;
+import org.sarge.jove.util.BitField;
 
 public class RasterizerStageTest {
 	private RasterizerStage stage;
@@ -31,7 +31,7 @@ public class RasterizerStageTest {
 		assertEquals(true, info.depthClampEnable);
 		assertEquals(true, info.rasterizerDiscardEnable);
 		assertEquals(VkPolygonMode.LINE, info.polygonMode);
-		assertEquals(new EnumMask<>(VkCullModeFlags.FRONT_AND_BACK), info.cullMode);
+		assertEquals(new BitField<>(VkCullModeFlags.FRONT_AND_BACK), info.cullMode);
 		assertEquals(VkFrontFace.CLOCKWISE, info.frontFace);
 		assertEquals(2, info.lineWidth);
 
@@ -49,7 +49,7 @@ public class RasterizerStageTest {
 		assertEquals(false, info.depthClampEnable);
 		assertEquals(false, info.rasterizerDiscardEnable);
 		assertEquals(VkPolygonMode.FILL, info.polygonMode);
-		assertEquals(new EnumMask<>(VkCullModeFlags.BACK), info.cullMode);
+		assertEquals(new BitField<>(VkCullModeFlags.BACK), info.cullMode);
 		assertEquals(VkFrontFace.COUNTER_CLOCKWISE, info.frontFace);
 		assertEquals(1, info.lineWidth);
 //		assertEquals(VulkanBoolean.FALSE, info.depthBiasEnable);

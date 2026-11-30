@@ -6,7 +6,7 @@ import java.lang.foreign.*;
 
 import org.sarge.jove.foreign.NativeStructure;
 import org.sarge.jove.common.Handle;
-import org.sarge.jove.util.EnumMask;
+import org.sarge.jove.util.BitField;
 import org.sarge.jove.platform.vulkan.*;
 
 /**
@@ -18,8 +18,8 @@ public class VkPhysicalDeviceSparseImageFormatInfo2 implements NativeStructure {
 	public Handle pNext;
 	public VkFormat format;
 	public VkImageType type;
-	public EnumMask<VkSampleCountFlags> samples;
-	public EnumMask<VkImageUsageFlags> usage;
+	public BitField<VkSampleCountFlags> samples;
+	public BitField<VkImageUsageFlags> usage;
 	public VkImageTiling tiling;
 
 	@Override

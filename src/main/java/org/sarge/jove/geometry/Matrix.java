@@ -87,7 +87,7 @@ public class Matrix implements Bufferable, Transform {
 	 * Constructor.
 	 * @param order Matrix order
 	 */
-	protected Matrix(int order) {
+	Matrix(int order) {
 		requireOneOrMore(order);
 		this.matrix = new float[order][order];
 	}
@@ -99,10 +99,10 @@ public class Matrix implements Bufferable, Transform {
 	 */
 	public Matrix(float[][] matrix) {
 		this(matrix.length);
-		init(matrix);
+		copy(matrix);
 	}
 
-	private void init(float[][] that) {
+	private void copy(float[][] that) {
 		final int order = that.length;
 		for(int r = 0; r < order; ++r) {
 			if(that[r].length != order) {
@@ -333,7 +333,7 @@ public class Matrix implements Bufferable, Transform {
 	 * Builder for a matrix.
 	 */
 	public static class Builder {
-		private Matrix matrix;
+		private final float[][] matrix;
 
 		/**
 		 * Default constructor for a 4x4 matrix builder.
@@ -348,14 +348,14 @@ public class Matrix implements Bufferable, Transform {
 		 * @throws IllegalArgumentException for an illogical matrix order
 		 */
 		public Builder(int order) {
-			this.matrix = new Matrix(order);
+			this.matrix = new float[order][order];
 		}
 
 		/**
 		 * Initialises to the identity matrix.
 		 */
 		public Builder identity() {
-			for(int n = 0; n < matrix.order(); ++n) {
+			for(int n = 0; n < matrix.length; ++n) {
 				set(n, n, 1);
 			}
 			return this;
@@ -369,7 +369,7 @@ public class Matrix implements Bufferable, Transform {
 		 * @throws IndexOutOfBoundsException if {@link #row} or {@link #col} is out-of-bounds
 		 */
 		public Builder set(int row, int col, float value) {
-			matrix.matrix[row][col] = value;
+			matrix[row][col] = value;
 			return this;
 		}
 
@@ -410,7 +410,7 @@ public class Matrix implements Bufferable, Transform {
 			final int order = submatrix.order();
 			for(int r = 0; r < order; ++r) {
 				for(int c = 0; c < order; ++c) {
-					matrix.matrix[r + row][c + col] = submatrix.matrix[r][c];
+					matrix[r + row][c + col] = submatrix.matrix[r][c];
 				}
 			}
 			return this;
@@ -421,12 +421,7 @@ public class Matrix implements Bufferable, Transform {
 		 * @return New matrix
 		 */
 		public Matrix build() {
-			try {
-				return matrix;
-			}
-			finally {
-				matrix = null;
-			}
+			return new Matrix(matrix);
 		}
 	}
 }

@@ -10,7 +10,7 @@ import java.util.*;
 import org.sarge.jove.common.Handle;
 import org.sarge.jove.platform.vulkan.*;
 import org.sarge.jove.platform.vulkan.core.*;
-import org.sarge.jove.util.EnumMask;
+import org.sarge.jove.util.BitField;
 
 /**
  * A <i>push constant</i> is an alternative to uniform buffers for transferring small amounts of data to a shader.
@@ -55,7 +55,7 @@ public class PushConstant {
     	 */
     	VkPushConstantRange populate() {
     		final var range = new VkPushConstantRange();
-    		range.stageFlags = new EnumMask<>(stages);
+    		range.stageFlags = new BitField<>(stages);
     		range.offset = offset;
     		range.size = size;
     		return range;
@@ -210,7 +210,7 @@ public class PushConstant {
 		@Override
 		public void execute(Buffer buffer) {
 			final PipelineLayout.Library library = layout.device().library();
-			final var stages = new EnumMask<>(range.stages);
+			final var stages = new BitField<>(range.stages);
 			library.vkCmdPushConstants(buffer, layout, stages, range.offset, range.size, new Handle(data));
 		}
 	}

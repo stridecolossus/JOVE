@@ -6,7 +6,7 @@ import java.lang.foreign.*;
 
 import org.sarge.jove.foreign.NativeStructure;
 import org.sarge.jove.common.Handle;
-import org.sarge.jove.util.EnumMask;
+import org.sarge.jove.util.BitField;
 import org.sarge.jove.platform.vulkan.*;
 
 /**
@@ -16,15 +16,15 @@ import org.sarge.jove.platform.vulkan.*;
 public class VkImageCreateInfo implements NativeStructure {
 	public VkStructureType sType;
 	public Handle pNext;
-	public EnumMask<VkImageCreateFlags> flags;
+	public BitField<VkImageCreateFlags> flags;
 	public VkImageType imageType;
 	public VkFormat format;
 	public VkExtent3D extent;
 	public int mipLevels;
 	public int arrayLayers;
-	public EnumMask<VkSampleCountFlags> samples;
+	public BitField<VkSampleCountFlags> samples;
 	public VkImageTiling tiling;
-	public EnumMask<VkImageUsageFlags> usage;
+	public BitField<VkImageUsageFlags> usage;
 	public VkSharingMode sharingMode;
 	public int queueFamilyIndexCount;
 	public int[] pQueueFamilyIndices;

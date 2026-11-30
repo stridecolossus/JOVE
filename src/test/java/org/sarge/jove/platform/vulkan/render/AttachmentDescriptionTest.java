@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.*;
 import org.sarge.jove.platform.vulkan.*;
 import org.sarge.jove.platform.vulkan.render.AttachmentDescription.LoadStore;
-import org.sarge.jove.util.EnumMask;
+import org.sarge.jove.util.BitField;
 
 class AttachmentDescriptionTest {
 	private static final VkFormat FORMAT = VkFormat.R32G32B32A32_SFLOAT;
@@ -52,7 +52,7 @@ class AttachmentDescriptionTest {
 	void populate() {
 		final var descriptor = attachment.populate(FORMAT);
 		assertEquals(FORMAT, descriptor.format);
-		assertEquals(new EnumMask<>(VkSampleCountFlags.COUNT_1), descriptor.samples);
+		assertEquals(new BitField<>(VkSampleCountFlags.COUNT_1), descriptor.samples);
 		assertEquals(VkAttachmentLoadOp.CLEAR, descriptor.loadOp);
 		assertEquals(VkAttachmentStoreOp.STORE, descriptor.storeOp);
 		assertEquals(VkAttachmentLoadOp.DONT_CARE, descriptor.stencilLoadOp);

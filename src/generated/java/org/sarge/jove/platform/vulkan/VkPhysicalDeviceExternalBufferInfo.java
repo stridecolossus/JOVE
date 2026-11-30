@@ -6,7 +6,7 @@ import java.lang.foreign.*;
 
 import org.sarge.jove.foreign.NativeStructure;
 import org.sarge.jove.common.Handle;
-import org.sarge.jove.util.EnumMask;
+import org.sarge.jove.util.BitField;
 import org.sarge.jove.platform.vulkan.*;
 
 /**
@@ -16,9 +16,9 @@ import org.sarge.jove.platform.vulkan.*;
 public class VkPhysicalDeviceExternalBufferInfo implements NativeStructure {
 	public VkStructureType sType;
 	public Handle pNext;
-	public EnumMask<VkBufferCreateFlags> flags;
-	public EnumMask<VkBufferUsageFlags> usage;
-	public EnumMask<VkExternalMemoryHandleTypeFlags> handleType;
+	public BitField<VkBufferCreateFlags> flags;
+	public BitField<VkBufferUsageFlags> usage;
+	public BitField<VkExternalMemoryHandleTypeFlags> handleType;
 
 	@Override
 	public GroupLayout layout() {

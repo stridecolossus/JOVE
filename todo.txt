@@ -1,13 +1,9 @@
 TODO
 
-work / buffers
-- factory to create batch from a collection of buffers (if not already)
+make the various libraries explicit rather than just 'Library' (pointless shortening)?
 
-transformers
-- reconsider marker interfaces for returned and updated parameters
-- or have a set of properties/characteristics
-- reintroduce class-type of the parameter in marshshalling methods, rather than overly-complex factory approach (enums, structures)
-
+physical device selector has nasty side effect
+- but how to return device + map of families without lots of extra framework?
 
 **********
 generator for primitive arrays -> need to be handles?

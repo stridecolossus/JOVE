@@ -90,7 +90,7 @@ public record IndexBuffer(VkIndexType type, VulkanBuffer buffer) {
 				if(max >= 0) {
 					final long size = buffer.length() / Integer.BYTES;
 					if(size > max) {
-						throw new IllegalStateException("Index too large: count=%d max=%d".formatted(size, max));
+						throw new IllegalStateException("Index too large: size=%d max=%d".formatted(size, max));
 					}
 				}
 			}

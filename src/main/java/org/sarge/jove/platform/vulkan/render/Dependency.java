@@ -6,7 +6,7 @@ import static org.sarge.jove.util.Validation.requireNotEmpty;
 import java.util.*;
 
 import org.sarge.jove.platform.vulkan.*;
-import org.sarge.jove.util.EnumMask;
+import org.sarge.jove.util.BitField;
 
 /**
  * A subpass <i>dependency</i> specifies a dependency between the subpasses of a render pass.
@@ -74,17 +74,17 @@ public record Dependency(Properties source, Properties destination, Set<VkDepend
 
 		// Init subpass descriptor
 		final var descriptor = new VkSubpassDependency();
-		descriptor.dependencyFlags = new EnumMask<>(flags);
+		descriptor.dependencyFlags = new BitField<>(flags);
 
 		// Populate source subpass properties
 		descriptor.srcSubpass = indexer.index(source);
-		descriptor.srcStageMask = new EnumMask<>(source.stages);
-		descriptor.srcAccessMask = new EnumMask<>(source.access);
+		descriptor.srcStageMask = new BitField<>(source.stages);
+		descriptor.srcAccessMask = new BitField<>(source.access);
 
 		// Populate destination subpass properties
 		descriptor.dstSubpass = indexer.index(destination);
-		descriptor.dstStageMask = new EnumMask<>(destination.stages);
-		descriptor.dstAccessMask = new EnumMask<>(destination.access);
+		descriptor.dstStageMask = new BitField<>(destination.stages);
+		descriptor.dstAccessMask = new BitField<>(destination.access);
 
 		return descriptor;
 	}

@@ -6,7 +6,7 @@ import java.lang.foreign.*;
 
 import org.sarge.jove.foreign.NativeStructure;
 import org.sarge.jove.common.Handle;
-import org.sarge.jove.util.EnumMask;
+import org.sarge.jove.util.BitField;
 import org.sarge.jove.platform.vulkan.*;
 
 /**
@@ -21,7 +21,7 @@ public class VkPipelineColorBlendAttachmentState implements NativeStructure {
 	public VkBlendFactor srcAlphaBlendFactor;
 	public VkBlendFactor dstAlphaBlendFactor;
 	public VkBlendOp alphaBlendOp;
-	public EnumMask<VkColorComponentFlags> colorWriteMask;
+	public BitField<VkColorComponentFlags> colorWriteMask;
 
 	@Override
 	public GroupLayout layout() {

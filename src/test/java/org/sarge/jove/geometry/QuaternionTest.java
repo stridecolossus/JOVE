@@ -13,18 +13,18 @@ class QuaternionTest {
 	@BeforeEach
 	void before() {
 		rotation = new AxisAngle(Y, PI);
-		quaternion = Quaternion.of(rotation);
+		quaternion = Quaternion.of(rotation, CosineFunction.DEFAULT);
 	}
 
 	@Test
 	void toAxisAngle() {
-		assertEquals(rotation, quaternion.toAxisAngle(Cosine.Provider.DEFAULT));
+		assertEquals(rotation, quaternion.toAxisAngle(CosineFunction.DEFAULT));
 	}
 
 	@Test
 	void conjugate() {
 		final Quaternion conjugate = quaternion.conjugate();
-		assertEquals(new AxisAngle(Y.invert(), PI), conjugate.toAxisAngle(Cosine.Provider.DEFAULT));
+		assertEquals(new AxisAngle(Y.invert(), PI), conjugate.toAxisAngle(CosineFunction.DEFAULT));
 	}
 
 	@Test
@@ -35,7 +35,7 @@ class QuaternionTest {
 	@Test
 	void multiply() {
 		final var x = new AxisAngle(Axis.X, PI);
-		final var result = quaternion.multiply(Quaternion.of(x));
+		final var result = quaternion.multiply(Quaternion.of(x, CosineFunction.DEFAULT));
 		final Matrix expected = rotation.matrix().multiply(x.matrix());
 		assertEquals(expected, result.matrix());
 	}

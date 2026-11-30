@@ -5,7 +5,7 @@ import java.util.*;
 import org.sarge.jove.common.Handle;
 import org.sarge.jove.foreign.Pointer;
 import org.sarge.jove.platform.vulkan.*;
-import org.sarge.jove.util.EnumMask;
+import org.sarge.jove.util.BitField;
 
 /**
  * A <i>fence</i> is used to synchronise between application code and Vulkan.
@@ -22,7 +22,7 @@ public class Fence extends VulkanObject {
 		// Init descriptor
 		final var info = new VkFenceCreateInfo();
 		info.sType = VkStructureType.FENCE_CREATE_INFO;
-		info.flags = new EnumMask<>(flags);
+		info.flags = new BitField<>(flags);
 
 		// Create fence
 		final Library library = device.library();

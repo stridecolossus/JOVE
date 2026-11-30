@@ -6,7 +6,7 @@ import java.lang.foreign.*;
 
 import org.sarge.jove.foreign.NativeStructure;
 import org.sarge.jove.common.Handle;
-import org.sarge.jove.util.EnumMask;
+import org.sarge.jove.util.BitField;
 import org.sarge.jove.platform.vulkan.*;
 
 /**
@@ -16,7 +16,7 @@ import org.sarge.jove.platform.vulkan.*;
 public class VkImagePlaneMemoryRequirementsInfo implements NativeStructure {
 	public VkStructureType sType;
 	public Handle pNext;
-	public EnumMask<VkImageAspectFlags> planeAspect;
+	public BitField<VkImageAspectFlags> planeAspect;
 
 	@Override
 	public GroupLayout layout() {

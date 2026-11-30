@@ -12,7 +12,7 @@ public class VulkanSemaphore extends VulkanObject {
 	/**
 	 * Constructor.
 	 */
-	protected VulkanSemaphore(Handle handle, LogicalDevice device) {
+	VulkanSemaphore(Handle handle, LogicalDevice device) {
 		super(handle, device);
 	}
 

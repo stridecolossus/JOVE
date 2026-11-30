@@ -10,7 +10,7 @@ class VulkanObjectTest {
 		public boolean released;
 
 		MockVulkanObject() {
-			super(new Handle(2), new MockLogicalDevice());
+			super(new Handle(2), new MockLogicalDevice(null));
 		}
 
 		@Override

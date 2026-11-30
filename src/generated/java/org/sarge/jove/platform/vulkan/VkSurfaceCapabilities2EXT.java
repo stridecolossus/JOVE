@@ -6,7 +6,7 @@ import java.lang.foreign.*;
 
 import org.sarge.jove.foreign.NativeStructure;
 import org.sarge.jove.common.Handle;
-import org.sarge.jove.util.EnumMask;
+import org.sarge.jove.util.BitField;
 import org.sarge.jove.platform.vulkan.*;
 
 /**
@@ -22,11 +22,11 @@ public class VkSurfaceCapabilities2EXT implements NativeStructure {
 	public VkExtent2D minImageExtent;
 	public VkExtent2D maxImageExtent;
 	public int maxImageArrayLayers;
-	public EnumMask<VkSurfaceTransformFlagsKHR> supportedTransforms;
-	public EnumMask<VkSurfaceTransformFlagsKHR> currentTransform;
-	public EnumMask<VkCompositeAlphaFlagsKHR> supportedCompositeAlpha;
-	public EnumMask<VkImageUsageFlags> supportedUsageFlags;
-	public EnumMask<VkSurfaceCounterFlagsEXT> supportedSurfaceCounters;
+	public BitField<VkSurfaceTransformFlagsKHR> supportedTransforms;
+	public BitField<VkSurfaceTransformFlagsKHR> currentTransform;
+	public BitField<VkCompositeAlphaFlagsKHR> supportedCompositeAlpha;
+	public BitField<VkImageUsageFlags> supportedUsageFlags;
+	public BitField<VkSurfaceCounterFlagsEXT> supportedSurfaceCounters;
 
 	@Override
 	public GroupLayout layout() {

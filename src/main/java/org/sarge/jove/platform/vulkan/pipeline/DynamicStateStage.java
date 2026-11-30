@@ -6,7 +6,7 @@ import java.util.*;
 
 import org.sarge.jove.platform.vulkan.*;
 import org.sarge.jove.platform.vulkan.core.Command.Buffer;
-import org.sarge.jove.util.EnumMask;
+import org.sarge.jove.util.BitField;
 
 /**
  * Builder for the dynamic state pipeline stage.
@@ -99,7 +99,7 @@ public class DynamicStateStage {
 		 * @param faceMask				Face flags
 		 * @param compareMask			Compare mask
 		 */
-		void vkCmdSetStencilCompareMask(Buffer commandBuffer, EnumMask<VkStencilFaceFlags> faceMask, int compareMask);
+		void vkCmdSetStencilCompareMask(Buffer commandBuffer, BitField<VkStencilFaceFlags> faceMask, int compareMask);
 
 		/**
 		 * Sets the stencil write mask.
@@ -107,7 +107,7 @@ public class DynamicStateStage {
 		 * @param faceMask				Face flags
 		 * @param writeMask				Write mask
 		 */
-		void vkCmdSetStencilWriteMask(Buffer commandBuffer, EnumMask<VkStencilFaceFlags> faceMask, int writeMask);
+		void vkCmdSetStencilWriteMask(Buffer commandBuffer, BitField<VkStencilFaceFlags> faceMask, int writeMask);
 
 		/**
 		 * Sets the stencil reference.
@@ -115,6 +115,6 @@ public class DynamicStateStage {
 		 * @param faceMask				Face flags
 		 * @param reference				Reference value
 		 */
-		void vkCmdSetStencilReference(Buffer commandBuffer, EnumMask<VkStencilFaceFlags> faceMask, int reference);
+		void vkCmdSetStencilReference(Buffer commandBuffer, BitField<VkStencilFaceFlags> faceMask, int reference);
 	}
 }

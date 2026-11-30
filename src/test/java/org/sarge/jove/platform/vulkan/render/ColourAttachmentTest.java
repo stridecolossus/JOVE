@@ -41,7 +41,7 @@ class ColourAttachmentTest {
 
 	@Test
 	void views() {
-		attachment.recreate(new MockLogicalDevice(), new Dimensions(640, 480));
+		attachment.recreate(new MockLogicalDevice(null), new Dimensions(640, 480));
 		assertNotNull(attachment.view(0));
 	}
 
@@ -53,7 +53,7 @@ class ColourAttachmentTest {
 
 	@Test
 	void destroy() {
-		attachment.recreate(new MockLogicalDevice(), new Dimensions(640, 480));
+		attachment.recreate(new MockLogicalDevice(null), new Dimensions(640, 480));
 		final var view = attachment.view(0);
 		attachment.destroy();
 		assertEquals(true, view.isDestroyed());

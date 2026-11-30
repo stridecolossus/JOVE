@@ -6,7 +6,7 @@ import java.lang.foreign.*;
 
 import org.sarge.jove.foreign.NativeStructure;
 import org.sarge.jove.common.Handle;
-import org.sarge.jove.util.EnumMask;
+import org.sarge.jove.util.BitField;
 import org.sarge.jove.platform.vulkan.*;
 
 /**
@@ -18,7 +18,7 @@ public class VkGeometryNV implements NativeStructure {
 	public Handle pNext;
 	public VkGeometryTypeKHR geometryType;
 	public VkGeometryDataNV geometry;
-	public EnumMask<VkGeometryFlagsKHR> flags;
+	public BitField<VkGeometryFlagsKHR> flags;
 
 	@Override
 	public GroupLayout layout() {

@@ -42,7 +42,7 @@ class DepthStencilAttachmentTest {
 
 	@Test
 	void views() {
-		attachment.recreate(new MockLogicalDevice(), new Dimensions(640, 480));
+		attachment.recreate(new MockLogicalDevice(null), new Dimensions(640, 480));
 		assertNotNull(attachment.view(0));
 		assertNotNull(attachment.view(42));
 	}
@@ -56,13 +56,13 @@ class DepthStencilAttachmentTest {
 	@Test
 	void select() {
 		final var properties = new VkFormatProperties();
-		properties.optimalTilingFeatures = new EnumMask<>(VkFormatFeatureFlags.DEPTH_STENCIL_ATTACHMENT);
+		properties.optimalTilingFeatures = new BitField<>(VkFormatFeatureFlags.DEPTH_STENCIL_ATTACHMENT);
 		assertEquals(VkFormat.D32_SFLOAT, DepthStencilAttachment.format(_ -> properties, DepthStencilAttachment.IMAGE_FORMATS));
 	}
 
 	@Test
 	void destroy() {
-		attachment.recreate(new MockLogicalDevice(), new Dimensions(640, 480));
+		attachment.recreate(new MockLogicalDevice(null), new Dimensions(640, 480));
 		final var view = attachment.view(0);
 		attachment.destroy();
 		assertEquals(true, view.isDestroyed());

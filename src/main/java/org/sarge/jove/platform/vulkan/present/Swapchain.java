@@ -11,7 +11,7 @@ import org.sarge.jove.platform.vulkan.*;
 import org.sarge.jove.platform.vulkan.core.*;
 import org.sarge.jove.platform.vulkan.core.WorkQueue.Family;
 import org.sarge.jove.platform.vulkan.image.*;
-import org.sarge.jove.util.EnumMask;
+import org.sarge.jove.util.BitField;
 import org.sarge.jove.util.IntEnum.ReverseMapping;
 
 /**
@@ -47,7 +47,7 @@ public class Swapchain extends VulkanObject {
 	/**
 	 * Maps the multiple return codes of the swapchain accessors.
 	 */
-	private static final ReverseMapping<VkResult> MAPPING = ReverseMapping.mapping(VkResult.class);
+	private static final ReverseMapping<VkResult> MAPPING = new ReverseMapping<>(VkResult.class);
 
 	private final Library library;
 	private final VkFormat format;
@@ -319,7 +319,7 @@ info.imageSharingMode = VkSharingMode.EXCLUSIVE;
 		 * @param transform Surface transform
 		 */
 		public Builder transform(VkSurfaceTransformFlagsKHR transform) {
-			info.preTransform = new EnumMask<>(transform);
+			info.preTransform = new BitField<>(transform);
 			return this;
 		}
 
@@ -328,7 +328,7 @@ info.imageSharingMode = VkSharingMode.EXCLUSIVE;
 		 * @param alpha Alpha function
 		 */
 		public Builder alpha(VkCompositeAlphaFlagsKHR alpha) {
-			info.compositeAlpha = new EnumMask<>(alpha);
+			info.compositeAlpha = new BitField<>(alpha);
 			return this;
 		}
 
@@ -427,14 +427,14 @@ info.imageSharingMode = VkSharingMode.EXCLUSIVE;
 		private void init(VulkanSurface.Properties properties) {
 			// Init swapchain descriptor
 			info.sType = VkStructureType.SWAPCHAIN_CREATE_INFO_KHR;
-			info.flags = new EnumMask<>(flags);
+			info.flags = new BitField<>(flags);
 			info.surface = requireNonNull(properties.surface().handle());
 
 //			// Init image usage
 //			if(usage.isEmpty()) {
 //				usage.add(VkImageUsageFlags.COLOR_ATTACHMENT);
 //			}
-			info.imageUsage = new EnumMask<>(usage);
+			info.imageUsage = new BitField<>(usage);
 		}
 
 		/**

@@ -25,22 +25,24 @@ public class Pointer extends NativeReference<MemorySegment> {
 	}
 
 	/**
-	 * Helper.
-	 * Converts the off-heap address to a handle.
-	 * @return Referenced handle or {@code null} if not updated
+	 * Convenience accessor.
+	 * @return Handle for this pointer
 	 */
 	public Handle handle() {
-		final MemorySegment address = this.get();
-		if((address == null) || MemorySegment.NULL.equals(address)) {
-			return null;
-		}
-		else {
-			return new Handle(address);
-		}
+		return new Handle(super.get());
+	}
+
+	/**
+	 * Helper.
+	 * Sets the address of the referenced pointer.
+	 * @param address Pointer address
+	 */
+	public void set(long address) {
+		super.set(MemorySegment.ofAddress(address));
 	}
 
 	@Override
 	protected MemorySegment unmarshal(MemorySegment address, AddressLayout layout) {
-		return address.get(layout, 0);
+		return address.get(layout, 0L);
 	}
 }

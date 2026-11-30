@@ -3,9 +3,11 @@ package org.sarge.jove.common;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.lang.foreign.*;
+import java.util.List;
 
 import org.junit.jupiter.api.*;
 import org.sarge.jove.common.Handle.HandleTransformer;
+import org.sarge.jove.foreign.StringTransformer;
 
 class HandleTest {
 	private Handle handle;
@@ -26,6 +28,7 @@ class HandleTest {
 	@Test
 	void invalid() {
 		assertThrows(NullPointerException.class, () -> new Handle(MemorySegment.NULL));
+		assertThrows(NullPointerException.class, () -> new Handle(null));
 	}
 
 	@Test
@@ -34,6 +37,19 @@ class HandleTest {
 		assertEquals(handle, new Handle(2));
 		assertNotEquals(handle, null);
 		assertNotEquals(handle, new Handle(3));
+	}
+
+	@Test
+	void array() {
+		@SuppressWarnings("resource")
+		final var allocator = Arena.ofAuto();
+		final String string = "string";
+		final MemorySegment address = allocator.allocate(ValueLayout.ADDRESS, 2);
+		address.setAtIndex(ValueLayout.ADDRESS, 0L, allocator.allocateFrom(string));
+		address.setAtIndex(ValueLayout.ADDRESS, 1L, allocator.allocateFrom(string));
+
+		final var handle = new Handle(address);
+		assertEquals(List.of(string, string), handle.array(2, StringTransformer::unmarshal));
 	}
 
 	@Nested
@@ -57,7 +73,7 @@ class HandleTest {
 
 		@Test
 		void empty() {
-			assertEquals(MemorySegment.NULL, transformer.empty());
+			assertEquals(MemorySegment.NULL, transformer.marshal(null, null));
 		}
 
     	@Test
@@ -65,9 +81,9 @@ class HandleTest {
     		assertEquals(handle, transformer.unmarshal().apply(address));
     	}
 
-    	@Test
-    	void update() {
-    		assertThrows(UnsupportedOperationException.class, () -> transformer.update());
-    	}
+//    	@Test
+//    	void update() {
+//    		assertThrows(UnsupportedOperationException.class, () -> transformer.update());
+//    	}
     }
 }

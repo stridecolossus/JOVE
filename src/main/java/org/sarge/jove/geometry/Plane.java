@@ -32,6 +32,7 @@ public record Plane(Vector normal, float distance) implements IntersectedSurface
 		}
 		return new Plane(triangle.normal(), triangle.a());
 	}
+	// TODO - move to triangle
 
 	/**
 	 * Constructor.

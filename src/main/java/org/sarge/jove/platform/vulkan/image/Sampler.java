@@ -10,7 +10,7 @@ import org.sarge.jove.foreign.*;
 import org.sarge.jove.platform.vulkan.*;
 import org.sarge.jove.platform.vulkan.core.*;
 import org.sarge.jove.platform.vulkan.render.DescriptorSet;
-import org.sarge.jove.util.EnumMask;
+import org.sarge.jove.util.BitField;
 
 /**
  * A <i>sampler</i> is used to sample from a texture image.
@@ -33,7 +33,7 @@ public class Sampler extends VulkanObject {
 
 	@Override
 	protected Destructor<Sampler> destructor() {
-		final Library library = this.device().library();
+		final SamplerLibrary library = this.device().library();
 		return library::vkDestroySampler;
 	}
 
@@ -299,10 +299,10 @@ public class Sampler extends VulkanObject {
 
 			// Init descriptor
 			info.sType = VkStructureType.SAMPLER_CREATE_INFO;
-			info.flags = new EnumMask<>(flags);
+			info.flags = new BitField<>(flags);
 
 			// Instantiate sampler
-			final Library library = device.library();
+			final SamplerLibrary library = device.library();
 			final Pointer pointer = new Pointer();
 			library.vkCreateSampler(device, info, null, pointer);
 
@@ -314,7 +314,7 @@ public class Sampler extends VulkanObject {
 	/**
 	 * Sampler API.
 	 */
-	interface Library {
+	interface SamplerLibrary {
 		/**
 		 * Creates an image sampler.
 		 * @param device			Logical device

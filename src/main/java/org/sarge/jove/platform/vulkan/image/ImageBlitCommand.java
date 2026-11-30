@@ -17,7 +17,7 @@ public final class ImageBlitCommand implements Command {
 	private final VkImageLayout srcLayout, destLayout;
 	private final VkImageBlit[] regions;
 	private final VkFilter filter;
-	private final Image.Library library;
+	private final Image.ImageLibrary library;
 
 	/**
 	 * Constructor.
@@ -29,7 +29,7 @@ public final class ImageBlitCommand implements Command {
 	 * @param filter		Filter
 	 * @param library		Image library
 	 */
-	ImageBlitCommand(Image source, VkImageLayout srcLayout, Image destination, VkImageLayout destLayout, VkImageBlit[] regions, VkFilter filter, Image.Library library) {
+	ImageBlitCommand(Image source, VkImageLayout srcLayout, Image destination, VkImageLayout destLayout, VkImageBlit[] regions, VkFilter filter, Image.ImageLibrary library) {
 		this.source = requireNonNull(source);
 		this.srcLayout = requireNonNull(srcLayout);
 		this.destination = requireNonNull(destination);
@@ -160,7 +160,7 @@ public final class ImageBlitCommand implements Command {
 		 * @return Image blit command
 		 * @throws IllegalArgumentException if the source and destination images have not been specified, or no copy regions are specified
 		 */
-		public ImageBlitCommand build(Image.Library library) {
+		public ImageBlitCommand build(Image.ImageLibrary library) {
 			final VkImageBlit[] array = regions
 					.entrySet()
 					.stream()

@@ -11,38 +11,38 @@ import org.sarge.jove.geometry.Ray.Intersection;
  * An <i>inverse volume</i> is the space <i>outside</i> a given volume.
  * @author Sarge
  */
-public record InverseVolume(Volume vol) implements Volume {
+public record InverseVolume(Volume volume) implements Volume {
 	/**
 	 * Constructor.
-	 * @param vol Volume
+	 * @param volume Volume
 	 */
 	public InverseVolume {
-		requireNonNull(vol);
+		requireNonNull(volume);
 	}
 
 	@Override
 	public Bounds bounds() {
-		return vol.bounds();
+		return volume.bounds();
 	}
 
 	@Override
-	public boolean contains(Point pt) {
-		return !vol.contains(pt);
+	public boolean contains(Point p) {
+		return !volume.contains(p);
 	}
 
 	@Override
-	public boolean intersects(Volume vol) {
-		return !this.vol.intersects(vol);
+	public boolean intersects(Volume volume) {
+		return !this.volume.intersects(volume);
 	}
 
 	@Override
 	public boolean intersects(Plane plane) {
-		return !vol.intersects(plane);
+		return !volume.intersects(plane);
 	}
 
 	@Override
 	public List<Intersection> intersections(Ray ray) {
-		return vol.intersections(ray);
+		return volume.intersections(ray);
 	}
 
 	@Override
@@ -53,6 +53,6 @@ public record InverseVolume(Volume vol) implements Volume {
 
 	@Override
 	public int hashCode() {
-		return -vol.hashCode();
+		return -volume.hashCode();
 	}
 }

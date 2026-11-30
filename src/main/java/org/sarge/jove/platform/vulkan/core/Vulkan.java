@@ -7,7 +7,7 @@ import org.sarge.jove.common.*;
 import org.sarge.jove.foreign.*;
 import org.sarge.jove.geometry.Matrix;
 import org.sarge.jove.platform.vulkan.*;
-import org.sarge.jove.platform.vulkan.image.ImageLibrary;
+import org.sarge.jove.platform.vulkan.image.VulkanImageLibrary;
 import org.sarge.jove.platform.vulkan.memory.MemoryLibrary;
 import org.sarge.jove.platform.vulkan.pipeline.PipelineLibrary;
 import org.sarge.jove.platform.vulkan.render.RenderLibrary;
@@ -43,7 +43,7 @@ public interface Vulkan {
 		final Class<?>[] api = {
 				VulkanCoreLibrary.class,
 				MemoryLibrary.class,
-				ImageLibrary.class,
+				VulkanImageLibrary.class,
 				PipelineLibrary.class,
 				RenderLibrary.class,
 				// TODO...
@@ -56,7 +56,7 @@ public interface Vulkan {
 	/**
 	 * Builds the view transformation matrix for Vulkan.
 	 * <p>
-	 * To maintain the right-handed coordinate system the view axis are flipped 180 degrees about the horizontal axis.
+	 * To maintain the right-handed coordinate system the view axes are flipped 180 degrees about the horizontal axis.
 	 * This transforms view space to the Vulkan clip space coordinate system where Y is down and the view direction is along the Z axis.
 	 * <p>
 	 * Generally this is combined with the projection matrix to transform view space after the camera transformation.

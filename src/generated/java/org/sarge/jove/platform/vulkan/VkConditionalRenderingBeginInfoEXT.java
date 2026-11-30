@@ -6,7 +6,7 @@ import java.lang.foreign.*;
 
 import org.sarge.jove.foreign.NativeStructure;
 import org.sarge.jove.common.Handle;
-import org.sarge.jove.util.EnumMask;
+import org.sarge.jove.util.BitField;
 import org.sarge.jove.platform.vulkan.*;
 
 /**
@@ -18,7 +18,7 @@ public class VkConditionalRenderingBeginInfoEXT implements NativeStructure {
 	public Handle pNext;
 	public Handle buffer;
 	public long offset;
-	public EnumMask<VkConditionalRenderingFlagsEXT> flags;
+	public BitField<VkConditionalRenderingFlagsEXT> flags;
 
 	@Override
 	public GroupLayout layout() {

@@ -5,8 +5,7 @@ import static org.sarge.jove.geometry.Axis.*;
 import static org.sarge.jove.util.MathsUtility.PI;
 
 import org.junit.jupiter.api.*;
-import org.sarge.jove.control.Animator.Animation;
-import org.sarge.jove.geometry.AxisAngle;
+import org.sarge.jove.geometry.*;
 
 class MutableRotationTest {
 	private MutableRotation rotation;
@@ -24,15 +23,15 @@ class MutableRotationTest {
 
 	@Test
 	void axis() {
-		rotation.set(X);
-		assertEquals(new AxisAngle(X, 0), rotation.toAxisAngle());
+		final var x = new AxisAngle(X, PI);
+		rotation.set(x);
+		assertEquals(x, rotation.toAxisAngle());
 	}
 
 	@Test
-	void animation() {
-		final Animation animation = rotation.animation();
-		animation.set(0.5f);
-		assertEquals(new AxisAngle(Y, PI), rotation.toAxisAngle());
+	void with() {
+		// TODO
+		rotation.with(CosineFunction.DEFAULT);
 	}
 
 	@Test

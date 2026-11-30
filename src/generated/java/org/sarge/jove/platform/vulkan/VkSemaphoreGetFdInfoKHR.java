@@ -6,7 +6,7 @@ import java.lang.foreign.*;
 
 import org.sarge.jove.foreign.NativeStructure;
 import org.sarge.jove.common.Handle;
-import org.sarge.jove.util.EnumMask;
+import org.sarge.jove.util.BitField;
 import org.sarge.jove.platform.vulkan.*;
 
 /**
@@ -17,7 +17,7 @@ public class VkSemaphoreGetFdInfoKHR implements NativeStructure {
 	public VkStructureType sType;
 	public Handle pNext;
 	public Handle semaphore;
-	public EnumMask<VkExternalSemaphoreHandleTypeFlags> handleType;
+	public BitField<VkExternalSemaphoreHandleTypeFlags> handleType;
 
 	@Override
 	public GroupLayout layout() {

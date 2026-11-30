@@ -3,12 +3,12 @@ package org.sarge.jove.platform.vulkan.core;
 import static java.util.stream.Collectors.*;
 
 import java.util.*;
-import java.util.Map.Entry;
 
 import org.sarge.jove.common.NativeObject;
 import org.sarge.jove.platform.vulkan.*;
-import org.sarge.jove.platform.vulkan.core.Command.*;
-import org.sarge.jove.util.EnumMask;
+import org.sarge.jove.platform.vulkan.core.Command.Buffer;
+import org.sarge.jove.platform.vulkan.core.WorkQueue.Family;
+import org.sarge.jove.util.BitField;
 
 /**
  * A <i>work</i> instance represents a group of tasks to be submitted to a {@link WorkQueue}.
@@ -33,13 +33,12 @@ public record Work(List<Buffer> buffers, Map<VulkanSemaphore, Set<VkPipelineStag
 	 * @param signals		Semaphores to be signalled
 	 * @throws NoSuchElementException if {@link #buffers} is empty
 	 * @throws IllegalStateException if any buffer has not been recorded
-	 * @throws IllegalStateException if any buffer submits to a different queue family
+	 * @throws IllegalArgumentException unless <b>all</b> buffers submit to the same queue family
 	 * @throws IllegalArgumentException if any semaphore is used as both a wait and a signal
 	 */
 	public Work {
 		// Check all buffers have been recorded and submit to the same queue family
-		checkReady(buffers);
-		checkFamily(buffers);
+		validate(buffers);
 
 		// Check semaphores
 		if(!Collections.disjoint(signals, waiting.keySet())) {
@@ -47,148 +46,100 @@ public record Work(List<Buffer> buffers, Map<VulkanSemaphore, Set<VkPipelineStag
 		}
 
 		buffers = List.copyOf(buffers);
-		waiting = Map.copyOf(waiting);
+		waiting = Collections.unmodifiableMap(new LinkedHashMap<>(waiting));
 		signals = Set.copyOf(signals);
 	}
 
 	/**
-	 * @throws IllegalStateException if any buffer has not been recorded
+	 * @return Command pool used by this work
 	 */
-	private static void checkReady(List<Buffer> buffers) {
+	public Command.Pool pool() {
+		return buffers.getFirst().pool();
+	}
+
+	/**
+	 * @throws IllegalStateException if any buffer has not been recorded
+	 * @throws IllegalArgumentException unless <b>all</b> buffers submit to the same queue family
+	 */
+	private static void validate(List<Buffer> buffers) {
+		final Family family = family(buffers.getFirst());
+
 		for(Buffer b : buffers) {
 			if(!b.isReady()) {
 				throw new IllegalStateException("Buffer has not been recorded: " + b);
 			}
+
+			if(!family.equals(family(b))) {
+				throw new IllegalArgumentException("Buffer %s does not submit to expected queue %s".formatted(b, family));
+			}
 		}
 	}
 
-	/**
-	 * @return Distinct command pool
-	 * @throws IllegalStateException unless all buffers submit to the same queue family
-	 */
-	private static Pool checkFamily(List<Buffer> buffers) {
-    	final List<Pool> pools = buffers
-    			.stream()
-            	.map(Buffer::pool)
-            	.distinct()
-            	.toList();
-
-    	if(pools.size() != 1) {
-    		throw new IllegalStateException("Command buffers must submit to the same queue family: pools=" + pools);
-    	}
-
-    	return pools.getFirst();
+	private static Family family(Buffer buffer) {
+		return buffer
+				.pool()
+				.queue()
+				.family();
 	}
 
 	/**
-	 * @return Submission descriptor for this work
+	 * Builds the submission descriptor for this work.
+	 * @return Submission descriptor
 	 */
-	private VkSubmitInfo build() {
+	VkSubmitInfo submission() {
 		// Populate command buffers
-		final var info = new VkSubmitInfo();
-		info.sType = VkStructureType.SUBMIT_INFO;
-		info.commandBufferCount = buffers.size();
-		info.pCommandBuffers = NativeObject.handles(buffers);
-
-		// Create a temporary copy of the wait table entries so that they can be iterated consistently
-		final var entries = waiting
-				.entrySet()
-				.stream()
-				.toList();
+		final var submission = new VkSubmitInfo();
+		submission.sType = VkStructureType.SUBMIT_INFO;
+		submission.commandBufferCount = buffers.size();
+		submission.pCommandBuffers = NativeObject.handles(buffers);
 
 		// Populate wait semaphores
-		info.waitSemaphoreCount = entries.size();
-		info.pWaitSemaphores = entries
+		submission.waitSemaphoreCount = waiting.size();
+		submission.pWaitSemaphores = waiting
+				.keySet()
 				.stream()
-				.map(Entry::getKey)
 				.collect(collectingAndThen(toList(), NativeObject::handles));
 
 		// Populate pipeline stage flags (for some reason this is a pointer to an int-array)
-		info.pWaitDstStageMask = entries
+		submission.pWaitDstStageMask = waiting
+				.values()
 				.stream()
-				.map(Entry::getValue)
-				.map(EnumMask::new)
-				.mapToInt(EnumMask::bits)
+				.map(BitField::new)
+				.mapToInt(BitField::bits)
 				.toArray();
 
 		// Populate signal semaphores
-		info.signalSemaphoreCount = signals.size();
-		info.pSignalSemaphores = NativeObject.handles(signals);
+		submission.signalSemaphoreCount = signals.size();
+		submission.pSignalSemaphores = NativeObject.handles(signals);
 
-		return info;
-	}
-
-	/**
-	 * Submits this work for execution.
-	 * @param fence Optional fence
-	 * @see #submit(Collection, Fence)
-	 */
-	public void submit(Fence fence) {
-		submit(List.of(this), fence);
-	}
-
-	/**
-	 * Submits a work batch for execution.
-	 * @param batch		Work batch
-	 * @param fence		Optional fence signalled once <b>all</b> submitted buffers have been executed
-	 * @throws NoSuchElementException if the batch is empty
-	 * @throws IllegalStateException unless batches submit to the same queue family
-	 */
-	public static void submit(List<Work> batch, Fence fence) {
-		// Check all work in this batch submits to same queue
-		final List<Buffer> buffers = batch
-        		.stream()
-        		.map(Work::buffers)
-        		.flatMap(Collection::stream)
-        		.toList();
-
-		final Pool pool = checkFamily(buffers);
-
-		// Build batch descriptors
-		final VkSubmitInfo[] info = batch
-				.stream()
-				.map(Work::build)
-				.toArray(VkSubmitInfo[]::new);
-
-		// Submit batch
-		final Command.Library library = pool.device().library();
-		library.vkQueueSubmit(pool.queue(), info.length, info, fence);
+		return submission;
 	}
 
 	/**
 	 * Helper.
-	 * Submits the given command as a {@link VkCommandBufferUsage#ONE_TIME_SUBMIT} primary command buffer and blocks until completion.
-	 * @param cmd		Command
-	 * @param pool		Pool
-	 * @return Allocated command buffer
-	 * @see #submit(CommandBuffer)
+	 * Submits this work.
+	 * @param fence Optional fence signalled once <b>all</b> submitted buffers have been executed
+	 * @see WorkQueue#submit(List, Fence)
 	 */
-	public static Buffer submit(Command cmd, Pool pool) {
-		final Buffer buffer = pool
-				.allocate()
-				.begin(VkCommandBufferUsageFlags.ONE_TIME_SUBMIT)
-				.add(cmd)
-				.end();
-
-		submit(buffer);
-
-		return buffer;
+	public void submit(Fence fence) {
+		final WorkQueue queue = this.pool().queue();
+		queue.submit(List.of(this), fence);
 	}
 
 	/**
 	 * Helper.
 	 * Submits the given command buffer and blocks until completion.
-	 * @param buffer Command buffer
+	 * @param buffer Command buffer to submit
 	 */
-	public static void submit(Buffer buffer) {
-		// Create bounding fence
-		final LogicalDevice device = buffer.pool().device();
+	public static void submit(Command.Buffer buffer) {
+		// Create fence
+		final var device = buffer.pool().device();
 		final Fence fence = Fence.create(device);
 
 		// Create work instance
-		final Work work = new Builder().add(buffer).build();
+		final Work work = new Work.Builder().add(buffer).build();
 
-		// Submit work and block
+		// Submit and block
 		try {
 			work.submit(fence);
 			fence.waitReady();

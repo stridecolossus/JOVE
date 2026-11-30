@@ -46,17 +46,15 @@ public abstract class VulkanObject extends AbstractNativeObject {
 
 	/**
 	 * Provides the <i>destructor</i> API method for this object.
-	 * @param lib Vulkan API
 	 * @return Destructor method
 	 */
 	protected abstract Destructor<?> destructor();
 
 	@SuppressWarnings("unchecked")
 	@Override
-	public void destroy() {
+	protected void release() {
 		@SuppressWarnings("rawtypes")
 		final Destructor destructor = this.destructor();
 		destructor.destroy(device, this, null);
-		super.destroy();
 	}
 }

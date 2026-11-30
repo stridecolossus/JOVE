@@ -2,9 +2,9 @@ package org.sarge.jove.geometry;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.sarge.jove.util.MathsUtility.*;
+import static org.sarge.jove.util.MathsUtilityTest.assertApproxEquals;
 
 import org.junit.jupiter.api.*;
-import org.sarge.jove.geometry.Cosine.Pair;
 
 class CosineTableTest {
 	private CosineTable table;
@@ -24,22 +24,22 @@ class CosineTableTest {
 	void table() {
 		for(int n = -360; n < +360; ++n) {
 			final float angle = toRadians(n);
-			assertNotNull(table.cosine(angle));
+			assertNotNull(table.cos(angle));
 		}
 	}
 
 	@Test
 	void cardinal() {
-		assertEquals(new Pair(0, +1), table.cosine(0));
-		assertEquals(new Pair(+1, 0), table.cosine(HALF_PI));
-		assertEquals(new Pair(0, -1), table.cosine(PI));
-		assertEquals(new Pair(0, +1), table.cosine(TWO_PI));
+		assertApproxEquals(+1, table.cos(0));
+		assertApproxEquals( 0, table.cos(HALF_PI));
+		assertApproxEquals(-1, table.cos(PI));
+		assertApproxEquals(+1, table.cos(TWO_PI));
 	}
 
 	@Test
 	void negative() {
-		assertEquals(new Pair(-1, 0), table.cosine(-HALF_PI));
-		assertEquals(new Pair(0, -1), table.cosine(-PI));
-		assertEquals(new Pair(0, +1), table.cosine(-TWO_PI));
+		assertApproxEquals( 0, table.cos(-HALF_PI));
+		assertApproxEquals(-1, table.cos(-PI));
+		assertApproxEquals(+1, table.cos(-TWO_PI));
 	}
 }

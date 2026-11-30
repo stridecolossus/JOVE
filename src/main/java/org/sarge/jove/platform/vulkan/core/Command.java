@@ -2,6 +2,7 @@ package org.sarge.jove.platform.vulkan.core;
 
 import static java.util.Objects.requireNonNull;
 import static org.sarge.jove.platform.vulkan.VkCommandBufferLevel.*;
+import static org.sarge.jove.platform.vulkan.core.Command.Buffer.Stage.*;
 import static org.sarge.jove.util.Validation.requireOneOrMore;
 
 import java.util.*;
@@ -10,7 +11,7 @@ import org.sarge.jove.common.*;
 import org.sarge.jove.foreign.*;
 import org.sarge.jove.platform.vulkan.*;
 import org.sarge.jove.platform.vulkan.core.Command.Buffer.Stage;
-import org.sarge.jove.util.EnumMask;
+import org.sarge.jove.util.BitField;
 
 /**
  * A <i>command</i> defines an operation performed on a work queue.
@@ -24,15 +25,15 @@ public interface Command {
 	 */
 	void execute(Buffer buffer);
 
-	/**
-	 * Helper.
-	 * Submits this command to the given pool as a {@link VkCommandBufferUsage#ONE_TIME_SUBMIT} primary command buffer and blocks until completion.
-	 * @param pool Command pool
-	 * @see Work#submit(Command, Pool)
-	 */
-	default void submit(Command.Pool pool) {
-		Work.submit(this, pool);
-	}
+//	/**
+//	 * Helper.
+//	 * Submits this command to the given pool as a {@link VkCommandBufferUsage#ONE_TIME_SUBMIT} primary command buffer and blocks until completion.
+//	 * @param pool Command pool
+//	 * @see Work#submit(Command, Pool)
+//	 */
+//	default void submit(Command.Pool pool) {
+//		Work.submit(this, pool);
+//	}
 
 	/**
 	 * A <i>command buffer</i> records a command sequence.
@@ -54,7 +55,7 @@ public interface Command {
 		private final Pool pool;
 		private final boolean primary;
 
-		private Stage stage = Stage.INITIAL;
+		private Stage stage = INITIAL;
 
 		/**
 		 * Constructor.
@@ -98,7 +99,7 @@ public interface Command {
 		 * @return Whether this buffer is ready for submission
 		 */
 		public boolean isReady() {
-			return stage == Stage.EXECUTABLE;
+			return stage == EXECUTABLE;
 		}
 
 		/**
@@ -116,7 +117,7 @@ public interface Command {
 		 * Transitions to the given stage.
 		 * @stage Next stage
 		 */
-		protected void stage(Stage stage) {
+		protected void transition(Stage stage) {
 			this.stage = requireNonNull(stage);
 		}
 
@@ -137,9 +138,9 @@ public interface Command {
 		 * @throws IllegalArgumentException if {@link #inheritance} is provided for a primary buffer
 		 * @throws IllegalStateException if this buffer is not ready for recording
 		 */
-		public Buffer begin(VkCommandBufferInheritanceInfo inheritance, Set<VkCommandBufferUsageFlags> flags) {
+		protected Buffer begin(VkCommandBufferInheritanceInfo inheritance, Set<VkCommandBufferUsageFlags> flags) {
 			// Check buffer can be recorded
-			check(Stage.INITIAL);
+			check(INITIAL);
 
 			// Check inheritance descriptor is only provided for secondary buffers
 			if(primary ^ Objects.isNull(inheritance)) {
@@ -149,12 +150,12 @@ public interface Command {
 			// Init descriptor
 			final var info = new VkCommandBufferBeginInfo();
 			info.sType = VkStructureType.COMMAND_BUFFER_BEGIN_INFO;
-			info.flags = new EnumMask<>(flags);
+			info.flags = new BitField<>(flags);
 			info.pInheritanceInfo = inheritance;
 
 			// Start buffer recording
 			pool.library.vkBeginCommandBuffer(this, info);
-			stage(Stage.RECORDING);
+			transition(RECORDING);
 
 			return this;
 		}
@@ -165,7 +166,7 @@ public interface Command {
 		 * @throws IllegalStateException if this buffer is not recording
 		 */
 		public Buffer add(Command command) {
-			check(Stage.RECORDING);
+			check(RECORDING);
 			command.execute(this);
 			return this;
 		}
@@ -183,11 +184,11 @@ public interface Command {
 				if(buffer.isPrimary()) {
 					throw new IllegalArgumentException("Not a secondary buffer: " + buffer);
 				}
-    			buffer.check(Stage.EXECUTABLE);
+    			buffer.check(EXECUTABLE);
     		}
 
 			// Record secondary buffers
-			check(Stage.RECORDING);
+			check(RECORDING);
 			final Buffer[] array = buffers.toArray(Buffer[]::new);
     		pool.library.vkCmdExecuteCommands(this, array.length, array);
     	}
@@ -197,9 +198,9 @@ public interface Command {
 		 * @throws IllegalStateException if this buffer is not recording
 		 */
 		public Buffer end() {
-			check(Stage.RECORDING);
+			check(RECORDING);
 			pool.library.vkEndCommandBuffer(Buffer.this);
-			stage(Stage.EXECUTABLE);
+			transition(EXECUTABLE);
 			return this;
 		}
 
@@ -209,11 +210,11 @@ public interface Command {
 		 * @throws IllegalStateException if this buffer has not been recorded
 		 */
 		public void reset(VkCommandBufferResetFlags... flags) {
-			check(Stage.EXECUTABLE);
+			check(EXECUTABLE);
 			// TODO - check pool has flag
-			final EnumMask<VkCommandBufferResetFlags> mask = new EnumMask<>(flags);
+			final BitField<VkCommandBufferResetFlags> mask = new BitField<>(flags);
 			pool.library.vkResetCommandBuffer(this, mask);
-			stage(Stage.INITIAL);
+			transition(INITIAL);
 		}
 		// TODO - should allocated buffers be invalidated? (ditto free)
 
@@ -223,7 +224,7 @@ public interface Command {
 		 */
 		public void free() {
 			pool.free(Set.of(this));
-			stage(Stage.INVALID);
+			transition(INVALID);
 		}
 
 		@Override
@@ -259,7 +260,7 @@ public interface Command {
 			// Init pool descriptor
 			final var info = new VkCommandPoolCreateInfo();
 			info.sType = VkStructureType.COMMAND_POOL_CREATE_INFO;
-			info.flags = new EnumMask<>(flags);
+			info.flags = new BitField<>(flags);
 			info.queueFamilyIndex = queue.family().index();
 
 			// Create pool
@@ -346,9 +347,9 @@ public interface Command {
 		 * @param flags Reset flags
 		 */
 		public void reset(VkCommandPoolResetFlags... flags) {
-			final var bits = new EnumMask<>(flags);
+			final var bits = new BitField<>(flags);
 			library.vkResetCommandPool(this.device(), this, bits);
-			update(buffers, Stage.INITIAL);
+			update(buffers, INITIAL);
 		}
 
 		/**
@@ -358,7 +359,7 @@ public interface Command {
 		public void free(Collection<Buffer> buffers) {
 			final Buffer[] array = buffers.toArray(Buffer[]::new);
 			library.vkFreeCommandBuffers(this.device(), this, array.length, array);
-			update(buffers, Stage.INVALID);
+			update(buffers, INVALID);
 			this.buffers.removeAll(buffers);
 		}
 
@@ -369,7 +370,7 @@ public interface Command {
 
 		@Override
 		protected void release() {
-			update(buffers, Stage.INVALID);
+			update(buffers, INVALID);
 			buffers.clear();
 		}
 
@@ -412,7 +413,7 @@ public interface Command {
 		 * @param commandPool		Command pool
 		 * @param flags				Flags
 		 */
-		VkResult vkResetCommandPool(LogicalDevice device, Pool commandPool, EnumMask<VkCommandPoolResetFlags> flags);
+		VkResult vkResetCommandPool(LogicalDevice device, Pool commandPool, BitField<VkCommandPoolResetFlags> flags);
 
 		/**
 		 * Allocates a number of command buffers.
@@ -449,7 +450,7 @@ public interface Command {
 		 * @param commandBuffer			Command buffer
 		 * @param flags					Flags
 		 */
-		VkResult vkResetCommandBuffer(Buffer commandBuffer, EnumMask<VkCommandBufferResetFlags> flags);
+		VkResult vkResetCommandBuffer(Buffer commandBuffer, BitField<VkCommandBufferResetFlags> flags);
 
 		/**
 		 * Executes secondary command buffers.

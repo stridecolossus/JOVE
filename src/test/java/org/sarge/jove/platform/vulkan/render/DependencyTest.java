@@ -10,7 +10,7 @@ import org.junit.jupiter.api.*;
 import org.sarge.jove.platform.vulkan.VkSubpassDependency;
 import org.sarge.jove.platform.vulkan.present.MockSwapchain;
 import org.sarge.jove.platform.vulkan.render.Dependency.Properties;
-import org.sarge.jove.util.EnumMask;
+import org.sarge.jove.util.BitField;
 
 class DependencyTest {
 	private Subpass one, two;
@@ -32,13 +32,13 @@ class DependencyTest {
 	@Test
 	void descriptor() {
 		final VkSubpassDependency descriptor = dependency.descriptor(List.of(one, two));
-		assertEquals(new EnumMask<>(), descriptor.dependencyFlags);
+		assertEquals(new BitField<>(), descriptor.dependencyFlags);
 		assertEquals(0, descriptor.srcSubpass);
-		assertEquals(new EnumMask<>(FRAGMENT_SHADER), descriptor.srcStageMask);
-		assertEquals(new EnumMask<>(SHADER_READ), descriptor.srcAccessMask);
+		assertEquals(new BitField<>(FRAGMENT_SHADER), descriptor.srcStageMask);
+		assertEquals(new BitField<>(SHADER_READ), descriptor.srcAccessMask);
 		assertEquals(1, descriptor.dstSubpass);
-		assertEquals(new EnumMask<>(VERTEX_SHADER), descriptor.dstStageMask);
-		assertEquals(new EnumMask<>(SHADER_WRITE), descriptor.dstAccessMask);
+		assertEquals(new BitField<>(VERTEX_SHADER), descriptor.dstStageMask);
+		assertEquals(new BitField<>(SHADER_WRITE), descriptor.dstAccessMask);
 	}
 
 	@Test

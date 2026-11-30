@@ -11,26 +11,26 @@ import org.sarge.jove.foreign.Transformer;
 import org.sarge.jove.util.IntEnum.ReverseMapping;
 
 /**
- * An <i>enumeration mask</i> is a wrapper for a native integer bitfield representing a set of enumeration constants.
+ * A <i>bit field</i> represents a set of enumeration constants represented as a native compacted integer.
  * @see IntEnum
- * @param <E> Bit mask enumeration
+ * @param <E> Enumeration type
+ * @author Sarge
  */
-public record EnumMask<E extends IntEnum>(int bits) {
+public record BitField<E extends IntEnum>(int bits) {
 	/**
 	 * Constructor given a set of constants.
 	 * @param values Enumeration constants
-	 * @see #reduce(Set)
 	 */
-	public EnumMask(Set<E> values) {
+	public BitField(Set<E> values) {
 		this(reduce(values));
 	}
 
 	/**
-	 * Reduces the given set of constants to an integer mask.
+	 * Reduces the given set of constants to a compacted integer.
 	 * @param values Enumeration constants
-	 * @return Mask
+	 * @return Bitfield
 	 */
-	public static int reduce(Set<? extends IntEnum> values) {
+	private static int reduce(Set<? extends IntEnum> values) {
 		return values
 				.stream()
 				.mapToInt(IntEnum::value)
@@ -42,31 +42,32 @@ public record EnumMask<E extends IntEnum>(int bits) {
 	 * @param values Enumeration constants
 	 */
 	@SafeVarargs
-	public EnumMask(E... values) {
+	public BitField(E... values) {
 		this(Set.of(values));
 	}
 
 	/**
-	 * @param mask Bit mask
-	 * @return Whether this bitfield contains the given mask
+	 * @param that Bitfield
+	 * @return Whether this bitfield contains the given bitfield
+	 * @see #contains(int)
 	 */
-	public boolean contains(EnumMask<E> mask) {
-		return contains(mask.bits);
+	public boolean contains(BitField<E> that) {
+		return contains(that.bits);
 	}
 
 	/**
 	 * @param mask Bit mask
 	 * @return Whether this bitfield contains the given mask
+	 * @see #contains(BitField)
 	 */
 	public boolean contains(int mask) {
 		return (bits & mask) == mask;
 	}
 
 	/**
-	 * Enumerates the constants of this bitfield.
+	 * Expands the set of enumeration constants from this bitfield.
 	 * @param mapping Enumeration mapping
 	 * @return Constants
-	 * @see #stream(ReverseMapping)
 	 */
 	public Set<E> enumerate(ReverseMapping<E> mapping) {
 		return IntStream
@@ -83,27 +84,28 @@ public record EnumMask<E extends IntEnum>(int bits) {
 	}
 
 	/**
-	 * Native transformer for an enumeration mask.
+	 * Native transformer for an enumeration bitfield.
 	 */
-	public static class EnumMaskTransformer implements Transformer<EnumMask<?>, Integer> {
+	@SuppressWarnings("rawtypes")
+	public static class BitFieldTransformer implements Transformer<BitField, Integer> {
 		@Override
 		public MemoryLayout layout() {
 			return ValueLayout.JAVA_INT;
 		}
 
 		@Override
-		public Integer marshal(EnumMask<?> e, SegmentAllocator allocator) {
-			return e.bits();
+		public Integer marshal(BitField bitfield, SegmentAllocator allocator) {
+			if(bitfield == null) {
+				return 0;
+			}
+			else {
+				return bitfield.bits();
+			}
 		}
 
 		@Override
-		public Object empty() {
-			return 0;
-		}
-
-		@Override
-		public Function<Integer, EnumMask<?>> unmarshal() {
-			return EnumMask::new;
+		public Function<Integer, BitField> unmarshal() {
+			return BitField::new;
 		}
 	}
 }

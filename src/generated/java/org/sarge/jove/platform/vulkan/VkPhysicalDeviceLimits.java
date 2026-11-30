@@ -6,7 +6,7 @@ import java.lang.foreign.*;
 
 import org.sarge.jove.foreign.NativeStructure;
 import org.sarge.jove.common.Handle;
-import org.sarge.jove.util.EnumMask;
+import org.sarge.jove.util.BitField;
 import org.sarge.jove.platform.vulkan.*;
 
 /**
@@ -94,16 +94,16 @@ public class VkPhysicalDeviceLimits implements NativeStructure {
 	public int maxFramebufferWidth;
 	public int maxFramebufferHeight;
 	public int maxFramebufferLayers;
-	public EnumMask<VkSampleCountFlags> framebufferColorSampleCounts;
-	public EnumMask<VkSampleCountFlags> framebufferDepthSampleCounts;
-	public EnumMask<VkSampleCountFlags> framebufferStencilSampleCounts;
-	public EnumMask<VkSampleCountFlags> framebufferNoAttachmentsSampleCounts;
+	public BitField<VkSampleCountFlags> framebufferColorSampleCounts;
+	public BitField<VkSampleCountFlags> framebufferDepthSampleCounts;
+	public BitField<VkSampleCountFlags> framebufferStencilSampleCounts;
+	public BitField<VkSampleCountFlags> framebufferNoAttachmentsSampleCounts;
 	public int maxColorAttachments;
-	public EnumMask<VkSampleCountFlags> sampledImageColorSampleCounts;
-	public EnumMask<VkSampleCountFlags> sampledImageIntegerSampleCounts;
-	public EnumMask<VkSampleCountFlags> sampledImageDepthSampleCounts;
-	public EnumMask<VkSampleCountFlags> sampledImageStencilSampleCounts;
-	public EnumMask<VkSampleCountFlags> storageImageSampleCounts;
+	public BitField<VkSampleCountFlags> sampledImageColorSampleCounts;
+	public BitField<VkSampleCountFlags> sampledImageIntegerSampleCounts;
+	public BitField<VkSampleCountFlags> sampledImageDepthSampleCounts;
+	public BitField<VkSampleCountFlags> sampledImageStencilSampleCounts;
+	public BitField<VkSampleCountFlags> storageImageSampleCounts;
 	public int maxSampleMaskWords;
 	public boolean timestampComputeAndGraphics;
 	public float timestampPeriod;

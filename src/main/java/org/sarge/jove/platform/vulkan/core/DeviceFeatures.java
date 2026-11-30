@@ -4,7 +4,6 @@ import static java.util.stream.Collectors.*;
 
 import java.lang.reflect.Field;
 import java.util.*;
-import java.util.function.Predicate;
 
 import org.sarge.jove.platform.vulkan.VkPhysicalDeviceFeatures;
 
@@ -13,7 +12,7 @@ import org.sarge.jove.platform.vulkan.VkPhysicalDeviceFeatures;
  * @see VkPhysicalDeviceFeatures
  * @author Sarge
  */
-public record DeviceFeatures(Set<String> features) implements Predicate<PhysicalDevice> {
+public record DeviceFeatures(Set<String> features) {
 	/**
 	 * Constructor.
 	 * @param features Enabled features
@@ -71,11 +70,6 @@ public record DeviceFeatures(Set<String> features) implements Predicate<Physical
 		}
 
 		return structure;
-	}
-
-	@Override
-	public boolean test(PhysicalDevice device) {
-		return device.features().contains(this);
 	}
 
 	/**

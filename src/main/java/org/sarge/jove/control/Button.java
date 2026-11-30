@@ -59,7 +59,7 @@ public record Button(int index, String name) {
 		NUM_LOCK(0x020);
 
 		// TODO - GLFW specific
-		private static final ReverseMapping<ModifierKey> MAPPING = ReverseMapping.mapping(ModifierKey.class);
+		private static final ReverseMapping<ModifierKey> MAPPING = new ReverseMapping<>(ModifierKey.class);
 
 		private final int bit;
 
@@ -78,7 +78,7 @@ public record Button(int index, String name) {
 		 * @return Modifier keys
 		 */
 		public static Set<ModifierKey> map(int bits) {
-			final var mask = new EnumMask<ModifierKey>(bits);
+			final var mask = new BitField<ModifierKey>(bits);
 			return mask.enumerate(MAPPING);
 		}
 	}

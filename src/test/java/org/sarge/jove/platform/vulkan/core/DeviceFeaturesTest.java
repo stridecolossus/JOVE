@@ -54,16 +54,4 @@ class DeviceFeaturesTest {
 		structure.wideLines = true;
 		assertEquals(features, DeviceFeatures.of(structure));
 	}
-
-	@Test
-	void filter() {
-		final var device = new MockPhysicalDevice() {
-			@Override
-			public DeviceFeatures features() {
-				return features;
-			}
-		};
-		assertTrue(features.test(device));
-		assertFalse(features.test(new MockPhysicalDevice()));
-	}
 }

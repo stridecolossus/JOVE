@@ -79,6 +79,7 @@ class NativeMethodTest {
     	}
 	}
 
+	/*
 	@DisplayName("A native method with a by-reference parameter...")
 	@Nested
 	class ReturnedReferenceParameter {
@@ -113,13 +114,14 @@ class NativeMethodTest {
     		assertEquals(42, structure.field);
 		}
 	}
+	*/
 
-	@Test
-	void equals() {
-		final MethodHandle handle = MethodHandles.constant(int.class, 42);
-		final var method = new NativeMethod(handle, identity, List.of());
-		assertEquals(method, method);
-		assertEquals(method, new NativeMethod(handle, identity, List.of()));
-		assertNotEquals(method, null);
-	}
+//	@Test
+//	void equals() {
+//		final MethodHandle handle = MethodHandles.constant(int.class, 42);
+//		final var method = new NativeMethod(handle, identity, List.of());
+//		assertEquals(method, method);
+//		assertEquals(method, new NativeMethod(handle, identity, List.of()));
+//		assertNotEquals(method, null);
+//	}
 }

@@ -4,7 +4,7 @@ import java.lang.foreign.*;
 import java.util.Collection;
 import java.util.function.Function;
 
-import org.sarge.jove.foreign.Transformer;
+import org.sarge.jove.foreign.AbstractReferenceTransformer;
 
 /**
  * A <i>native object</i> is a resource created by the native layer and referenced by a {@link Handle}.
@@ -32,9 +32,9 @@ public interface NativeObject {
 	/**
 	 * Transformer for native objects.
 	 */
-	class NativeObjectTransformer implements Transformer<NativeObject, MemorySegment> {
+	class NativeObjectTransformer extends AbstractReferenceTransformer<NativeObject> {
 		@Override
-		public MemorySegment marshal(NativeObject object, SegmentAllocator allocator) {
+		public MemorySegment marshalNonNull(NativeObject object, SegmentAllocator allocator) {
 			return object.handle().address();
 		}
 

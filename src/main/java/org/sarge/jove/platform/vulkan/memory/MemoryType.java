@@ -56,7 +56,7 @@ public record MemoryType(int index, Heap heap, Set<VkMemoryPropertyFlags> proper
 	public static MemoryType[] enumerate(VkPhysicalDeviceMemoryProperties descriptor) {
 		// Extracts a memory heap
 		class HeapMapper implements IntFunction<Heap> {
-			private final ReverseMapping<VkMemoryHeapFlags> mapper = ReverseMapping.mapping(VkMemoryHeapFlags.class);
+			private final ReverseMapping<VkMemoryHeapFlags> mapper = new ReverseMapping<>(VkMemoryHeapFlags.class);
 
 			@Override
 			public Heap apply(int index) {
@@ -72,7 +72,7 @@ public record MemoryType(int index, Heap heap, Set<VkMemoryPropertyFlags> proper
 
 		// Extracts a memory type
 		class TypeMapper implements IntFunction<MemoryType> {
-			private final ReverseMapping<VkMemoryPropertyFlags> mapper = ReverseMapping.mapping(VkMemoryPropertyFlags.class);
+			private final ReverseMapping<VkMemoryPropertyFlags> mapper = new ReverseMapping<>(VkMemoryPropertyFlags.class);
 
 			@Override
 			public MemoryType apply(int index) {

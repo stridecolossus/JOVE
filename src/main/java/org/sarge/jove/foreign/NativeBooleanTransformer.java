@@ -27,7 +27,7 @@ public class NativeBooleanTransformer implements Transformer<Boolean, Integer> {
 	 * @param value Boolean value as a native integer
 	 * @return Whether the given value is {@link #TRUE}
 	 */
-	public static boolean isTrue(int value) {
+	public static Boolean isTrue(Integer value) {
 		return value != FALSE;
 	}
 
@@ -38,23 +38,15 @@ public class NativeBooleanTransformer implements Transformer<Boolean, Integer> {
 
 	@Override
 	public Integer marshal(Boolean value, SegmentAllocator allocator) {
-		return value ? TRUE : FALSE;
-	}
-
-	@Override
-	public Object empty() {
-		throw new UnsupportedOperationException();
+		return switch(value) {
+			case null -> throw new NullPointerException();
+			case true -> TRUE;
+			case false -> FALSE;
+		};
 	}
 
 	@Override
 	public Function<Integer, Boolean> unmarshal() {
 		return NativeBooleanTransformer::isTrue;
-	}
-
-	@Override
-	public AbstractArrayTransformer array() {
-		// TODO - needs to be transformed to int[] first?
-		//return PrimitiveTransformer.array(this, JAVA_INT);
-		throw new UnsupportedOperationException();
 	}
 }

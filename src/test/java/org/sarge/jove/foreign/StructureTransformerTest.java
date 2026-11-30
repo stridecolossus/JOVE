@@ -1,20 +1,21 @@
 package org.sarge.jove.foreign;
 
-import static java.lang.foreign.ValueLayout.JAVA_INT;
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.*;
 
 import java.lang.foreign.*;
 
 import org.junit.jupiter.api.*;
+import org.sarge.jove.foreign.StructureTransformer.StructureTransformerFactory;
 
 class StructureTransformerTest {
-	private MockStructure structure;
 	private StructureTransformer transformer;
+	private StructureTransformerFactory factory;
 	private SegmentAllocator allocator;
+	private MockStructure structure;
 
 	@BeforeEach
 	void before() {
-		final var factory = new StructureTransformerFactory(DefaultRegistry.create());
+		factory = new StructureTransformerFactory(DefaultRegistry.create());
 		transformer = factory.transformer(MockStructure.class);
 		allocator = Arena.ofAuto();
 		structure = new MockStructure();
@@ -25,41 +26,57 @@ class StructureTransformerTest {
 		assertEquals(structure.layout(), transformer.layout());
 	}
 
-	@Test
-	void empty() {
-		assertEquals(MemorySegment.NULL, transformer.empty());
-	}
-
-	@DisplayName("A native structure can be marshalled to off-heap memory")
+	@DisplayName("A structure can be marshalled to off-heap memory")
 	@Test
 	void marshal() {
-		// Populate structure
-		structure.field = 3;
-
-		// Marshal structure and check off-heap memory
+		structure.field = 42;
 		final MemorySegment address = transformer.marshal(structure, allocator);
 		assertEquals(4, address.byteSize());
-		assertEquals(3, address.get(JAVA_INT, 0L));
+		assertEquals(42, address.get(ValueLayout.JAVA_INT, 0L));
 	}
 
-	@DisplayName("A native structure can be marshalled from off-heap memory")
+	@DisplayName("An empty structure can be marshalled")
+	@Test
+	void empty() {
+		assertEquals(MemorySegment.NULL, transformer.marshal(null, allocator));
+	}
+
+	@DisplayName("A new structure instance can be unmarshalled from off-heap memory")
 	@Test
 	void unmarshal() {
-		// Init off-heap representation
-		final MemorySegment address = allocator.allocate(structure.layout());
-		address.set(JAVA_INT, 0L, 3);
+		final MemorySegment address = allocator.allocate(4);
+		address.set(ValueLayout.JAVA_INT, 0L, 3);
 
-		// Unmarshal structure instance from the off-heap memory
 		final var result = (MockStructure) transformer.unmarshal().apply(address);
-		assertEquals(structure.layout(), result.layout());
 		assertEquals(3, result.field);
 	}
 
+	static class NullLayout implements NativeStructure {
+		public NullLayout() {
+		}
+
+		@Override
+		public StructLayout layout() {
+			return null;
+		}
+	}
+
+	@DisplayName("A structure must specify a memory layout")
 	@Test
-	void update() {
-		final MemorySegment address = allocator.allocate(structure.layout());
-		address.set(JAVA_INT, 0L, 3);
-		transformer.update().accept(address, structure);
-		assertEquals(3, structure.field);
+	void factoryRequiresStructureLayout() {
+		assertThrows(NullPointerException.class, () -> factory.transformer(NullLayout.class));
+	}
+
+	@DisplayName("A structure must have a default constructor")
+	@Test
+	void factoryRequiresDefaultConstructor() {
+		final var invalid = new NativeStructure() {
+			@Override
+			public GroupLayout layout() {
+				return MemoryLayout.structLayout();
+			}
+		};
+
+		assertThrows(IllegalArgumentException.class, () -> factory.transformer(invalid.getClass()));
 	}
 }

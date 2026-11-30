@@ -3,16 +3,15 @@ package org.sarge.jove.foreign;
 import static java.util.Objects.requireNonNull;
 
 import java.lang.foreign.*;
+import java.lang.reflect.Constructor;
 import java.util.List;
 import java.util.function.*;
 
-import org.sarge.jove.foreign.DefaultArrayTransformer.ElementAccessor;
-
 /**
- * Transformer for a native structure.
+ * Transformer for native structures.
  * @author Sarge
  */
-public class StructureTransformer implements Transformer<NativeStructure, MemorySegment> {
+public class StructureTransformer extends AbstractReferenceTransformer<NativeStructure> {
 	private final Supplier<NativeStructure> factory;
 	private final GroupLayout layout;
 	private final List<FieldMapping> mappings;
@@ -35,20 +34,13 @@ public class StructureTransformer implements Transformer<NativeStructure, Memory
 	}
 
 	@Override
-	public MemorySegment marshal(NativeStructure structure, SegmentAllocator allocator) {
+	protected MemorySegment marshalNonNull(NativeStructure structure, SegmentAllocator allocator) {
 		final MemorySegment address = allocator.allocate(layout);
-		// TODO - no need to actually marshal if by-reference parameter
-//		for(FieldMapping f : mappings) {
-//			f.marshal(structure, address, allocator);
-//		}
-		marshal(structure, address, allocator);
-		return address;
-	}
-
-	protected void marshal(NativeStructure structure, MemorySegment address, SegmentAllocator allocator) {
+		// TODO - no need to actually marshal if by-reference parameter, but how do we know? => simply don't invoke? just allocate empty.
 		for(FieldMapping f : mappings) {
 			f.marshal(structure, address, allocator);
 		}
+		return address;
 	}
 
 	@Override
@@ -61,41 +53,79 @@ public class StructureTransformer implements Transformer<NativeStructure, Memory
 	}
 
 	/**
-	 * Unmarshals the given structure from off-heap memory.
+	 * Unmarshals from off-heap memory to the given structure.
 	 * @param address		Off-heap memory
 	 * @param structure		Structure to update
 	 */
-	private void unmarshal(MemorySegment address, NativeStructure structure) {
+	public void unmarshal(MemorySegment address, NativeStructure structure) {
 		for(FieldMapping f : mappings) {
 			f.unmarshal(address, structure);
 		}
 	}
 
+//	/**
+//	 * Accesses off-heap elements using memory slicing.
+//	 */
+//	private class StructureElementAccessor implements ElementAccessor {
+//		private final long size = layout.byteSize();
+//
+//		@Override
+//		public void set(MemorySegment address, int index, Object element) {
+//			final MemorySegment slice = get(address, index);
+//			slice.copyFrom((MemorySegment) element);
+//		}
+//
+//		@Override
+//		public MemorySegment get(MemorySegment address, int index) {
+//			return address.asSlice(index * size, size);
+//		}
+//	}
+
 	/**
-	 * Accesses off-heap elements using memory slicing.
+	 * Transformer factory for native structures.
+	 * TODO - failure cases
 	 */
-	private class StructureElementAccessor implements ElementAccessor {
-		private final long size = layout.byteSize();
+	public static class StructureTransformerFactory implements Registry.TransformerFactory<NativeStructure> {
+		private final Registry registry;
 
-		@Override
-		public void set(MemorySegment address, int index, Object element) {
-			final MemorySegment slice = get(address, index);
-			slice.copyFrom((MemorySegment) element);
+		/**
+		 * Constructor.
+		 * @param registry Transformer registry for structure fields
+		 */
+		public StructureTransformerFactory(Registry registry) {
+			this.registry = requireNonNull(registry);
 		}
 
 		@Override
-		public MemorySegment get(MemorySegment address, int index) {
-			return address.asSlice(index * size, size);
+		public StructureTransformer transformer(Class<? extends NativeStructure> type) {
+			final Supplier<NativeStructure> factory = factory(type);
+			final GroupLayout layout = factory.get().layout();
+			final var builder = new FieldMapping.Builder(type, layout, registry);
+			return new StructureTransformer(factory, layout, builder.mappings());
 		}
-	}
 
-	@Override
-	public AbstractArrayTransformer array() {
-		return new DefaultArrayTransformer(this, new StructureElementAccessor());
-	}
+		/**
+		 * Creates a factory for the given structure using the default constructor.
+		 */
+		private static Supplier<NativeStructure> factory(Class<? extends NativeStructure> type) {
+			// Reflect default constructor
+			final Constructor<? extends NativeStructure> constructor;
+			try {
+				constructor = type.getConstructor();
+			}
+			catch(NoSuchMethodException e) {
+				throw new IllegalArgumentException("Cannot find default constructor: " + type, e);
+			}
 
-	@Override
-	public BiConsumer<MemorySegment, NativeStructure> update() {
-		return this::unmarshal;
+			// Create factory
+			return () -> {
+				try {
+					return constructor.newInstance();
+				}
+				catch(Exception e) {
+					throw new RuntimeException("Cannot instantiate structure: " + type, e);
+				}
+			};
+		}
 	}
 }

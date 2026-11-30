@@ -12,7 +12,7 @@ import java.util.function.Consumer;
 import org.sarge.jove.common.*;
 import org.sarge.jove.foreign.*;
 import org.sarge.jove.platform.vulkan.*;
-import org.sarge.jove.util.EnumMask;
+import org.sarge.jove.util.BitField;
 import org.sarge.jove.util.IntEnum.ReverseMapping;
 
 /**
@@ -135,8 +135,8 @@ public class DiagnosticHandler extends AbstractNativeObject {
 	 */
 	@SuppressWarnings("rawtypes")
 	private record Callback(Consumer<Message> consumer, Transformer transformer) {
-		private static final ReverseMapping<VkDebugUtilsMessageTypeFlagsEXT> TYPE = ReverseMapping.mapping(VkDebugUtilsMessageTypeFlagsEXT.class);
-		private static final ReverseMapping<VkDebugUtilsMessageSeverityFlagsEXT> SEVERITY = ReverseMapping.mapping(VkDebugUtilsMessageSeverityFlagsEXT.class);
+		private static final ReverseMapping<VkDebugUtilsMessageTypeFlagsEXT> TYPE = new ReverseMapping<>(VkDebugUtilsMessageTypeFlagsEXT.class);
+		private static final ReverseMapping<VkDebugUtilsMessageSeverityFlagsEXT> SEVERITY = new ReverseMapping<>(VkDebugUtilsMessageSeverityFlagsEXT.class);
 
 		/**
 		 * Callback handler method.
@@ -149,7 +149,7 @@ public class DiagnosticHandler extends AbstractNativeObject {
 		@SuppressWarnings({"unused", "unchecked"})
 		public boolean message(int severity, int typeMask, MemorySegment pCallbackData, MemorySegment pUserData) {
 			// Unmarshal message properties
-			final var types = new EnumMask<VkDebugUtilsMessageTypeFlagsEXT>(typeMask).enumerate(TYPE);
+			final var types = new BitField<VkDebugUtilsMessageTypeFlagsEXT>(typeMask).enumerate(TYPE);
 			final var level = SEVERITY.map(severity);
 
 			// Unmarshal diagnostic report
@@ -291,7 +291,7 @@ public class DiagnosticHandler extends AbstractNativeObject {
 		 */
 		private MemorySegment callback(Registry registry) {
 			// Create a transformer for diagnostic messages
-			final var transformer = registry.transformer(VkDebugUtilsMessengerCallbackDataEXT.class).orElseThrow();
+			final var transformer = registry.transformer(VkDebugUtilsMessengerCallbackDataEXT.class);
 
 			// Instantiate the callback
 			final var callback = new Callback(consumer, transformer);
@@ -312,8 +312,8 @@ public class DiagnosticHandler extends AbstractNativeObject {
 		private VkDebugUtilsMessengerCreateInfoEXT populate(MemorySegment callback) {
 			final var info = new VkDebugUtilsMessengerCreateInfoEXT();
 			info.sType = VkStructureType.DEBUG_UTILS_MESSENGER_CREATE_INFO_EXT;
-			info.messageSeverity = new EnumMask<>(severity);
-			info.messageType = new EnumMask<>(types);
+			info.messageSeverity = new BitField<>(severity);
+			info.messageType = new BitField<>(types);
 			info.pfnUserCallback = new Handle(callback);
 			info.pUserData = null;
 			return info;

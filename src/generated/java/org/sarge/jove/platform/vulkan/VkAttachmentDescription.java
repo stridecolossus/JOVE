@@ -6,7 +6,7 @@ import java.lang.foreign.*;
 
 import org.sarge.jove.foreign.NativeStructure;
 import org.sarge.jove.common.Handle;
-import org.sarge.jove.util.EnumMask;
+import org.sarge.jove.util.BitField;
 import org.sarge.jove.platform.vulkan.*;
 
 /**
@@ -14,9 +14,9 @@ import org.sarge.jove.platform.vulkan.*;
  * This class has been code-generated.
  */
 public class VkAttachmentDescription implements NativeStructure {
-	public EnumMask<VkAttachmentDescriptionFlags> flags;
+	public BitField<VkAttachmentDescriptionFlags> flags;
 	public VkFormat format;
-	public EnumMask<VkSampleCountFlags> samples;
+	public BitField<VkSampleCountFlags> samples;
 	public VkAttachmentLoadOp loadOp;
 	public VkAttachmentStoreOp storeOp;
 	public VkAttachmentLoadOp stencilLoadOp;

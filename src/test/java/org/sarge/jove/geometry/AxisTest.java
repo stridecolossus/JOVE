@@ -31,33 +31,33 @@ class AxisTest {
 	@Nested
 	class RotationTests {
 		private Matrix.Builder matrix;
-		private Cosine.Provider provider;
+		private CosineFunction cosine;
 
 		@BeforeEach
 		void before() {
 			matrix = new Matrix.Builder(4).identity();
-			provider = Cosine.Provider.DEFAULT;
+			cosine = CosineFunction.DEFAULT;
 		}
 
     	@Test
     	void x() {
     		matrix.set(1, 1, -1);
     		matrix.set(2, 2, -1);
-    		assertEquals(matrix.build(), X.rotation(PI, provider));
+    		assertEquals(matrix.build(), X.rotation(PI, cosine));
     	}
 
     	@Test
     	void y() {
     		matrix.set(0, 0, -1);
     		matrix.set(2, 2, -1);
-    		assertEquals(matrix.build(), Y.rotation(PI, provider));
+    		assertEquals(matrix.build(), Y.rotation(PI, cosine));
     	}
 
     	@Test
     	void z() {
     		matrix.set(0, 0, -1);
     		matrix.set(1, 1, -1);
-    		assertEquals(matrix.build(), Z.rotation(PI, provider));
+    		assertEquals(matrix.build(), Z.rotation(PI, cosine));
     	}
 	}
 

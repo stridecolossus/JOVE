@@ -6,7 +6,7 @@ import java.lang.foreign.*;
 
 import org.sarge.jove.foreign.NativeStructure;
 import org.sarge.jove.common.Handle;
-import org.sarge.jove.util.EnumMask;
+import org.sarge.jove.util.BitField;
 import org.sarge.jove.platform.vulkan.*;
 
 /**
@@ -16,19 +16,19 @@ import org.sarge.jove.platform.vulkan.*;
 public class VkSwapchainCreateInfoKHR implements NativeStructure {
 	public VkStructureType sType;
 	public Handle pNext;
-	public EnumMask<VkSwapchainCreateFlagsKHR> flags;
+	public BitField<VkSwapchainCreateFlagsKHR> flags;
 	public Handle surface;
 	public int minImageCount;
 	public VkFormat imageFormat;
 	public VkColorSpaceKHR imageColorSpace;
 	public VkExtent2D imageExtent;
 	public int imageArrayLayers;
-	public EnumMask<VkImageUsageFlags> imageUsage;
+	public BitField<VkImageUsageFlags> imageUsage;
 	public VkSharingMode imageSharingMode;
 	public int queueFamilyIndexCount;
 	public int[] pQueueFamilyIndices;
-	public EnumMask<VkSurfaceTransformFlagsKHR> preTransform;
-	public EnumMask<VkCompositeAlphaFlagsKHR> compositeAlpha;
+	public BitField<VkSurfaceTransformFlagsKHR> preTransform;
+	public BitField<VkCompositeAlphaFlagsKHR> compositeAlpha;
 	public VkPresentModeKHR presentMode;
 	public boolean clipped;
 	public Handle oldSwapchain;

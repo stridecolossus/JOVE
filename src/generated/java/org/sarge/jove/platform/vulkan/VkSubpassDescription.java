@@ -5,14 +5,14 @@ import static java.lang.foreign.ValueLayout.JAVA_INT;
 import java.lang.foreign.*;
 
 import org.sarge.jove.foreign.NativeStructure;
-import org.sarge.jove.util.EnumMask;
+import org.sarge.jove.util.BitField;
 
 /**
  * Vulkan structure.
  * This class has been code-generated.
  */
 public class VkSubpassDescription implements NativeStructure {
-	public EnumMask<VkSubpassDescriptionFlags> flags;
+	public BitField<VkSubpassDescriptionFlags> flags;
 	public VkPipelineBindPoint pipelineBindPoint;
 	public int inputAttachmentCount;
 	public VkAttachmentReference[] pInputAttachments;

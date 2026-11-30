@@ -60,7 +60,7 @@ public class ImageTransferCommand implements Command {
 
 	@Override
 	public void execute(Buffer commandBuffer) {
-		final Image.Library library = buffer.device().library();
+		final Image.ImageLibrary library = buffer.device().library();
 		if(write) {
 			library.vkCmdCopyBufferToImage(commandBuffer, buffer, image, layout, regions.length, regions);
 		}

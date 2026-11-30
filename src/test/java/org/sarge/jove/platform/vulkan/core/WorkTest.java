@@ -1,6 +1,6 @@
 package org.sarge.jove.platform.vulkan.core;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.sarge.jove.platform.vulkan.VkPipelineStageFlags.FRAGMENT_SHADER;
 
 import java.util.Set;
@@ -11,13 +11,11 @@ import org.sarge.jove.platform.vulkan.VkCommandPoolCreateFlags;
 import org.sarge.jove.platform.vulkan.core.Command.*;
 import org.sarge.jove.platform.vulkan.core.CommandTest.MockCommandLibrary;
 import org.sarge.jove.platform.vulkan.core.WorkQueue.Family;
-import org.sarge.jove.util.Mockery;
 
 class WorkTest {
 	private Pool pool;
 	private Buffer buffer;
 	private LogicalDevice device;
-	private Mockery mockery;
 
 	@BeforeEach
 	void before() {
@@ -37,8 +35,7 @@ class WorkTest {
 //			}
 //		};
 
-		mockery = new Mockery(new MockCommandLibrary(), Command.Library.class);
-		device = new MockLogicalDevice(mockery.proxy());
+		device = new MockLogicalDevice(new MockCommandLibrary());
 
 		// Create work queue
 		final Family family = new Family(0, 1, Set.of());
@@ -90,7 +87,7 @@ class WorkTest {
 				.add(buffer)
 				.add(other);
 
-		assertThrows(IllegalStateException.class, () -> work.build());
+		assertThrows(IllegalArgumentException.class, () -> work.build());
 	}
 
 	@DisplayName("A semaphore in a work submission cannot be used as both a wait and a signal")
@@ -104,22 +101,5 @@ class WorkTest {
 				.signal(semaphore);
 
 		assertThrows(IllegalArgumentException.class, () -> work.build());
-	}
-
-	@Disabled
-	@DisplayName("A command can be submitted as a one-time task")
-	@Test
-	void once() {
-
-//		new Work.Builder()
-//				.add(buffer)
-//				.build()
-//				.submit(new MockFence());
-
-		final Buffer once = Work.submit(new MockCommand(), pool);
-		//assertEquals(new EnumMask<>(VkCommandBufferUsageFlags.ONE_TIME_SUBMIT), submit.
-		assertEquals(true, once.isPrimary());
-		assertEquals(pool, once.pool());
-		// TODO - assertEquals(Stage.INVALID, once.stage());
 	}
 }

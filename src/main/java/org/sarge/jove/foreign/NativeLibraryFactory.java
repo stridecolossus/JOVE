@@ -10,7 +10,7 @@ import java.util.*;
 import java.util.function.*;
 
 /**
- * The <i>native library builder</i> constructs a proxy implementation of a native library based on FFM.
+ * The <i>native library factory</i> constructs a proxy implementation of a native library based on FFM.
  * <p>
  * A {@link NativeMethod} is generated for each public, non-static method of a given API.
  * The method parameters and return type are mapped to the corresponding transformers via the provided {@link Registry}.
@@ -26,14 +26,15 @@ public class NativeLibraryFactory {
 	/**
 	 * Return value handler that does nothing.
 	 */
-	public static final Consumer<Object> IGNORE = _ -> {
+	private static final Consumer<Object> IGNORE = _ -> {
 		// Ignored
 	};
 
 	private final Linker linker = Linker.nativeLinker();
 	private final SymbolLookup lookup;
 	private final Registry registry;
-	private Consumer<Object> returns = IGNORE;
+	private Consumer<Object> handler = IGNORE;
+
 	/**
 	 * Constructor.
 	 * @param lookup		Native lookup service
@@ -58,10 +59,9 @@ public class NativeLibraryFactory {
 	/**
 	 * Configures the handler for native method return values.
 	 * @param handler Return value handler
-	 * @see #IGNORE
 	 */
 	public void handler(Consumer<Object> handler) {
-		this.returns = requireNonNull(handler);
+		this.handler = requireNonNull(handler);
 	}
 
 	/**
@@ -72,31 +72,53 @@ public class NativeLibraryFactory {
 	 * @throws IllegalArgumentException if any API method is not present in the native library
 	 * @throws IllegalArgumentException if the return type or any parameter of an API method are unsupported
 	 */
-	public Object build(List<Class<?>> api) {
-		// Enumerate API methods
-		final Map<Method, NativeMethod> methods = api
+	@SuppressWarnings("unchecked")
+	public <T> T build(List<Class<?>> api) {
+		final Map<Method, NativeMethod> methods = enumerateMethods(api);
+		final InvocationHandler invoker = createInvocationHandler(methods);
+		return (T) proxy(api, invoker);
+	}
+
+	/**
+	 * Creates an invocation handler that delegates method calls to the underlying native methods.
+	 * @param methods Native methods indexed by API method
+	 * @return Delegating invocation handler
+	 */
+	private InvocationHandler createInvocationHandler(Map<Method, NativeMethod> methods) {
+		return new InvocationHandler() {
+			@Override
+			public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
+				final NativeMethod delegate = methods.get(method);
+				final Object result = delegate.invoke(args);
+				handler.accept(result);
+				return result;
+			}
+		};
+	}
+
+	/**
+	 * Creates a proxy implementation of the given API.
+	 * @param api			API
+	 * @param invoker		Invocation handler
+	 * @return Proxy
+	 */
+	private Object proxy(List<Class<?>> api, InvocationHandler invoker) {
+		final ClassLoader loader = this.getClass().getClassLoader();
+		final var interfaces = api.toArray(Class<?>[]::new);
+    	return Proxy.newProxyInstance(loader, interfaces, invoker);
+	}
+
+	/**
+	 * Builds the public, non-static native methods of the given API.
+	 */
+	private Map<Method, NativeMethod> enumerateMethods(List<Class<?>> api) {
+		return api
     			.stream()
-    			.peek(NativeLibraryFactory::validate)		// TODO - bad
+    			.peek(NativeLibraryFactory::validate)
     			.map(Class::getMethods)
     			.flatMap(Arrays::stream)
     			.filter(NativeLibraryFactory::isNativeMethod)
     			.collect(toMap(Function.identity(), this::build));
-
-		// Delegate API calls to the underlying native methods
-		final var handler = new InvocationHandler() {
-    		@Override
-    		public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
-    			final NativeMethod delegate = methods.get(method);
-    			final Object result = delegate.invoke(args);
-    			returns.accept(result);
-    			return result;
-    		}
-    	};
-
-    	// Create proxy implementation
-		final ClassLoader loader = this.getClass().getClassLoader();
-		final var interfaces = api.toArray(Class<?>[]::new);
-    	return Proxy.newProxyInstance(loader, interfaces, handler);
 	}
 
 	/**
@@ -139,29 +161,87 @@ public class NativeLibraryFactory {
 				.find(method.getName())
 				.orElseThrow(() -> new IllegalArgumentException("Unknown native method: " + method));
 
-		// Init transformer mapper that wraps by-reference parameters
-		final var mapper = new NativeMethodMapper(registry) {
-			@SuppressWarnings("unchecked")
-			@Override
-			protected Transformer parameter(Parameter parameter) {
-				final Transformer transformer = super.parameter(parameter);
-				final boolean updated = parameter.isAnnotationPresent(Updated.class);
-				if(updated) {
-					return new UpdateTransformer(transformer);
-				}
-				else {
-					return transformer;
-				}
-			}
-		};
+//		// Init transformer mapper that wraps by-reference parameters
+//		final var mapper = new NativeMethodMapper(registry) {
+//			@SuppressWarnings("unchecked")
+//			@Override
+//			protected Transformer parameter(Parameter parameter) {
+//				final Transformer transformer = super.parameter(parameter);
+//				final boolean updated = parameter.isAnnotationPresent(Updated.class);
+//				if(updated) {
+//					return new UpdateTransformer(transformer);
+//				}
+//				else {
+//					return transformer;
+//				}
+//			}
+//		};
+
+		// Map return type
+		final Transformer returns = returns(method);
 
 		// Map method signature
-		final Transformer returns = mapper.returns(method);
-		final List<Transformer> parameters = mapper.parameters(method);
+		final List<Transformer> parameters = Arrays
+				.stream(method.getParameters())
+				.map(this::parameter)
+				.toList();
 
 		// Link native method
-		final FunctionDescriptor descriptor = NativeMethodMapper.descriptor(returns, parameters);
+		final FunctionDescriptor descriptor = descriptor(returns, parameters);
 		MethodHandle handle = linker.downcallHandle(descriptor).bindTo(symbol);
 		return new NativeMethod(handle, returns, parameters);
+	}
+
+	/**
+	 * @return Return type transformer or {@code null} for a {@code void} method
+	 */
+	@SuppressWarnings("rawtypes")
+	private Transformer returns(Method method) {
+		final Class<?> type = method.getReturnType();
+		if(type == void.class) {
+			return null;
+		}
+
+		try {
+			return registry.transformer(type);
+		}
+		catch(IllegalArgumentException e) {
+			throw new IllegalArgumentException("Unsupported return type: " + type, e);
+		}
+	}
+
+	/**
+	 * @return Transformer for the given parameter
+	 */
+	@SuppressWarnings("rawtypes")
+	private Transformer parameter(Parameter parameter) {
+		// TODO - @Updated
+		try {
+			return registry.transformer(parameter.getType());
+		}
+		catch(IllegalArgumentException e) {
+			throw new IllegalArgumentException("Unsupported parameter type: " + parameter, e);
+		}
+	}
+
+	/**
+	 * @return FFM function descriptor for the given method signature
+	 */
+	@SuppressWarnings("rawtypes")
+	private static FunctionDescriptor descriptor(Transformer returns, List<Transformer> parameters) {
+		// Map method signature to FFM layout
+		final MemoryLayout[] layouts = parameters
+				.stream()
+				.map(Transformer::layout)
+				.toArray(MemoryLayout[]::new);
+
+		// Determine return type
+		final var descriptor = FunctionDescriptor.ofVoid(layouts);
+		if(returns == null) {
+			return descriptor;
+		}
+		else {
+			return descriptor.changeReturnLayout(returns.layout());
+		}
 	}
 }

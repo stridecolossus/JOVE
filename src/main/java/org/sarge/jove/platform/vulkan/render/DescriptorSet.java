@@ -13,7 +13,7 @@ import org.sarge.jove.platform.vulkan.*;
 import org.sarge.jove.platform.vulkan.core.*;
 import org.sarge.jove.platform.vulkan.core.Command.Buffer;
 import org.sarge.jove.platform.vulkan.pipeline.PipelineLayout;
-import org.sarge.jove.util.EnumMask;
+import org.sarge.jove.util.BitField;
 
 /**
  * A <i>descriptor set</i> specifies resources used during rendering, such as samplers and uniform buffers.
@@ -66,7 +66,7 @@ public class DescriptorSet implements NativeObject {
 			binding.binding = index;
 			binding.descriptorType = type;
 			binding.descriptorCount = count;
-			binding.stageFlags = new EnumMask<>(stages);
+			binding.stageFlags = new BitField<>(stages);
 			// TODO - binding.pImmutableSamplers
 			// https://registry.khronos.org/VulkanSC/specs/1.0-extensions/man/html/VkDescriptorSetLayoutBinding.html
 			return binding;
@@ -373,7 +373,7 @@ public class DescriptorSet implements NativeObject {
 			// Init layout descriptor
 			final var info = new VkDescriptorSetLayoutCreateInfo();
 			info.sType = VkStructureType.DESCRIPTOR_SET_LAYOUT_CREATE_INFO;
-			info.flags = new EnumMask<>(flags);
+			info.flags = new BitField<>(flags);
 			info.bindingCount = bindings.size();
 			info.pBindings = bindings.stream().map(Binding::populate).toArray(VkDescriptorSetLayoutBinding[]::new);
 
@@ -394,7 +394,7 @@ public class DescriptorSet implements NativeObject {
 		 * @param device		Logical device
 		 * @param bindings		Bindings
 		 */
-		private Layout(Handle handle, LogicalDevice device, Collection<Binding> bindings) {
+		Layout(Handle handle, LogicalDevice device, Collection<Binding> bindings) {
 			super(handle, device);
 			validate(bindings);
 			this.bindings = List.copyOf(bindings);
@@ -590,7 +590,7 @@ public class DescriptorSet implements NativeObject {
 				// Init pool descriptor
 				final var info = new VkDescriptorPoolCreateInfo();
 				info.sType = VkStructureType.DESCRIPTOR_POOL_CREATE_INFO;
-				info.flags = new EnumMask<>(flags);
+				info.flags = new BitField<>(flags);
 
 				// Initialise maximum number of sets that can be allocated
 				if(max == null) {

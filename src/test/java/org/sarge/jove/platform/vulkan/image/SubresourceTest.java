@@ -7,7 +7,7 @@ import java.util.Set;
 
 import org.junit.jupiter.api.*;
 import org.sarge.jove.platform.vulkan.*;
-import org.sarge.jove.util.EnumMask;
+import org.sarge.jove.util.BitField;
 
 class SubresourceTest {
 	private Subresource subresource;
@@ -31,7 +31,7 @@ class SubresourceTest {
 	@Test
 	void range() {
 		final VkImageSubresourceRange range = Subresource.range(subresource);
-		assertEquals(new EnumMask<>(COLOR), range.aspectMask);
+		assertEquals(new BitField<>(COLOR), range.aspectMask);
 		assertEquals(0, range.baseMipLevel);
 		assertEquals(1, range.levelCount);
 		assertEquals(0, range.baseArrayLayer);
@@ -41,7 +41,7 @@ class SubresourceTest {
 	@Test
 	void layers() {
 		final VkImageSubresourceLayers layers = Subresource.layers(subresource);
-		assertEquals(new EnumMask<>(COLOR), layers.aspectMask);
+		assertEquals(new BitField<>(COLOR), layers.aspectMask);
 		assertEquals(0, layers.mipLevel);
 		assertEquals(0, layers.baseArrayLayer);
 		assertEquals(1, layers.layerCount);

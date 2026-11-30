@@ -7,7 +7,7 @@ import org.sarge.jove.foreign.*;
 import org.sarge.jove.platform.vulkan.*;
 import org.sarge.jove.platform.vulkan.core.*;
 import org.sarge.jove.platform.vulkan.core.Command.Buffer;
-import org.sarge.jove.util.EnumMask;
+import org.sarge.jove.util.BitField;
 
 /**
  * A <i>render pass</i> is comprised of a number of sub passes that render to a frame buffer.
@@ -127,7 +127,7 @@ public class RenderPass extends VulkanObject {
 			// Init descriptor
 			final var info = new VkRenderPassCreateInfo();
 			info.sType = VkStructureType.RENDER_PASS_CREATE_INFO;
-			info.flags = new EnumMask<>();
+			info.flags = new BitField<>();
 
 			// Populate aggregated attachments
 			info.attachmentCount = attachments.size();

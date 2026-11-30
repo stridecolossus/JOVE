@@ -17,8 +17,8 @@ import org.sarge.jove.foreign.IntegerReference;
  * <p>
  * The function is invoked <b>twice</b> to retrieve the data from the native API method:
  * <ol>
- * <li>once to retrieve the size of the result, where the <i>data</i> argument is set to {@code null}</li>
- * <li>and again to populate the provided container or array</li>
+ * <li>once to retrieve the size of the result, with the <i>data</i> argument set to {@code null}</li>
+ * <li>and again to populate the provided container (or array)</li>
  * </ol>
  * <p>
  * The convenience {@link #invoke(VulkanFunction, IntFunction)} helper encapsulates the two-stage invocation process for a given function.
@@ -50,17 +50,12 @@ public interface VulkanFunction<T> {
 	 * Handle[] array = VulkanFunction.invoke(library::method, Handle[]::new);
 	 * </pre>
 	 * <p>
-	 * which is equivalent to:
+	 * which is equivalent to the following:
 	 * </pre>
-	 * // Determine the size of the container
-	 * IntegerReference count = new IntegerReference();
-	 * library.method(count, null);
-	 *
-	 * // Allocate the container
-	 * Handle[] array = new Handle[count.getValue()];
-	 *
-	 * // Invoke again to populate the container
-	 * library.method(count, array);
+	 * 		var count = new IntegerReference();
+	 * 		library.method(count, null);
+	 * 		Handle[] array = new Handle[count.getValue()];
+	 * 		library.method(count, array);
 	 * </pre>
 	 * <p>
 	 * @param <T> Data type

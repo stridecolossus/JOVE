@@ -6,7 +6,7 @@ import java.lang.foreign.*;
 
 import org.sarge.jove.foreign.NativeStructure;
 import org.sarge.jove.common.Handle;
-import org.sarge.jove.util.EnumMask;
+import org.sarge.jove.util.BitField;
 import org.sarge.jove.platform.vulkan.*;
 
 /**
@@ -16,7 +16,7 @@ import org.sarge.jove.platform.vulkan.*;
 public class VkPhysicalDeviceSampleLocationsPropertiesEXT implements NativeStructure {
 	public VkStructureType sType;
 	public Handle pNext;
-	public EnumMask<VkSampleCountFlags> sampleLocationSampleCounts;
+	public BitField<VkSampleCountFlags> sampleLocationSampleCounts;
 	public VkExtent2D maxSampleLocationGridSize;
 	public float[] sampleLocationCoordinateRange;
 	public int sampleLocationSubPixelBits;

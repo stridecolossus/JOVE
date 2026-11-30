@@ -1,58 +1,71 @@
 package org.sarge.jove.foreign;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.*;
 
-import java.lang.foreign.ValueLayout;
-import java.util.Optional;
+import java.lang.foreign.*;
 
 import org.junit.jupiter.api.*;
-import org.sarge.jove.foreign.Registry.Factory;
+import org.sarge.jove.foreign.Registry.TransformerFactory;
 
 class RegistryTest {
 	private Registry registry;
-	private PrimitiveTransformer<Number> transformer;
+	private Transformer<Number, MemorySegment> transformer;
 
 	@BeforeEach
 	void before() {
-		transformer = new PrimitiveTransformer<>(ValueLayout.JAVA_INT);
+		transformer = new AbstractReferenceTransformer<>() {
+			@Override
+			public MemorySegment marshalNonNull(Number arg, SegmentAllocator allocator) {
+				throw new UnsupportedOperationException();
+			}
+		};
+
 		registry = new Registry();
-		registry.add(Number.class, transformer);
 	}
 
+	@DisplayName("A transformer can be registered for a given type")
 	@Test
-	void transformer() {
-		assertEquals(Optional.of(transformer), registry.transformer(Number.class));
+	void register() {
+		registry.register(Number.class, transformer);
+		assertEquals(transformer, registry.transformer(Number.class));
 	}
 
+	@DisplayName("A registered transformer automatically applies to sub-classes of a given type")
 	@Test
-	void subclass() {
-		assertEquals(Optional.of(transformer), registry.transformer(Integer.class));
+	void subtype() {
+		registry.register(Number.class, transformer);
+		assertEquals(transformer, registry.transformer(Integer.class));
 	}
 
-	@Test
-	void replace() {
-		final var other = new PrimitiveTransformer<Number>(ValueLayout.JAVA_INT);
-		registry.add(Number.class, other);
-		assertEquals(Optional.of(other), registry.transformer(Number.class));
-	}
-
+	@DisplayName("Arrays of a registered type are automatically supported")
 	@Test
 	void array() {
-		registry.add(String.class, new StringTransformer());
-		final var array = registry.transformer(String[].class).get();
-		assertEquals(ValueLayout.ADDRESS, array.layout());
+		registry.register(Number.class, transformer);
+		final var array = registry.transformer(Number[].class);
+		assertEquals(AddressLayout.ADDRESS, array.layout());
 	}
 
-	@Test
-	void factory() {
-		final Factory<Number> factory = _ -> transformer;
-		registry.add(Number.class, factory);
-		assertEquals(Optional.of(transformer), registry.transformer(Number.class));
-		assertEquals(Optional.of(transformer), registry.transformer(Integer.class));
-	}
-
+	@DisplayName("An unregistered type cannot be transformed")
 	@Test
 	void unknown() {
-		assertEquals(Optional.empty(), registry.transformer(String.class));
+		assertThrows(IllegalArgumentException.class, () -> registry.transformer(Number.class));
+		assertThrows(IllegalArgumentException.class, () -> registry.transformer(Number[].class));
+	}
+
+	@DisplayName("A transformer factory can be registered for a given type and its sub-classes")
+	@Test
+	void factory() {
+		final TransformerFactory<Number> factory = _ -> transformer;
+		registry.register(Number.class, factory);
+		assertEquals(transformer, registry.transformer(Number.class));
+		assertEquals(transformer, registry.transformer(Integer.class));
+	}
+
+	@DisplayName("A transformer factory cannot return a null transformer")
+	@Test
+	void factoryReturnsNull() {
+		final TransformerFactory<Number> factory = _ -> null;
+		registry.register(Number.class, factory);
+		assertThrows(NullPointerException.class, () -> registry.transformer(Number.class));
 	}
 }

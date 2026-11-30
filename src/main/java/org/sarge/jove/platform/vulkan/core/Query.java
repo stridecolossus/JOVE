@@ -10,7 +10,7 @@ import org.sarge.jove.common.Handle;
 import org.sarge.jove.foreign.Pointer;
 import org.sarge.jove.platform.vulkan.*;
 import org.sarge.jove.platform.vulkan.core.Command.Buffer;
-import org.sarge.jove.util.EnumMask;
+import org.sarge.jove.util.BitField;
 
 /**
  * A <i>query</i> is used to retrieve statistics from Vulkan during a render pass.
@@ -93,7 +93,7 @@ public interface Query {
 			info.sType = VkStructureType.QUERY_POOL_CREATE_INFO;
 			info.queryType = type;
 			info.queryCount = slots;
-			info.pipelineStatistics = new EnumMask<>(statistics);
+			info.pipelineStatistics = new BitField<>(statistics);
 
 			// Create query pool
 			final Library library = device.library();
@@ -176,7 +176,7 @@ public interface Query {
 			return new Query() {
 				@Override
 				public Command begin(VkQueryControlFlags... flags) {
-					final var mask = new EnumMask<>(flags);
+					final var mask = new BitField<>(flags);
 			    	return buffer -> library.vkCmdBeginQuery(buffer, Pool.this, slot, mask);
 				}
 
@@ -267,7 +267,7 @@ public interface Query {
 				throw new IllegalArgumentException("Insufficient results size: " + results);
 			}
 
-			final var mask = new EnumMask<>(flags);
+			final var mask = new BitField<>(flags);
 
 			pool.library.vkGetQueryPoolResults(
 					pool.device(),
@@ -295,7 +295,7 @@ public interface Query {
 			buffer.require(VkBufferUsageFlags.TRANSFER_DST);
 			buffer.checkOffset(offset - 1 + slots * stride);
 
-			final var mask = new EnumMask<>(flags);
+			final var mask = new BitField<>(flags);
 
 			return commandBuffer -> pool.library.vkCmdCopyQueryPoolResults(
 					commandBuffer,
@@ -347,7 +347,7 @@ public interface Query {
 		 * @param query				Query slot
 		 * @param flags				Flags
 		 */
-		void vkCmdBeginQuery(Buffer commandBuffer, Pool queryPool, int query, EnumMask<VkQueryControlFlags> flags);
+		void vkCmdBeginQuery(Buffer commandBuffer, Pool queryPool, int query, BitField<VkQueryControlFlags> flags);
 
 		/**
 		 * Ends a query.
@@ -377,7 +377,7 @@ public interface Query {
 		 * @param stride			Data stride (bytes)
 		 * @param flags				Query flags
 		 */
-		VkResult vkGetQueryPoolResults(LogicalDevice device, Pool queryPool, int firstQuery, int queryCount, long dataSize, MemorySegment pData, long stride, EnumMask<VkQueryResultFlags> flags);
+		VkResult vkGetQueryPoolResults(LogicalDevice device, Pool queryPool, int firstQuery, int queryCount, long dataSize, MemorySegment pData, long stride, BitField<VkQueryResultFlags> flags);
 		// TODO - MemorySegment transformer
 
 		/**
@@ -391,6 +391,6 @@ public interface Query {
 		 * @param stride			Data stride (bytes)
 		 * @param flags				Query flags
 		 */
-		void vkCmdCopyQueryPoolResults(Buffer commandBuffer, Pool queryPool, int firstQuery, int queryCount, VulkanBuffer dstBuffer, long dstOffset, long stride, EnumMask<VkQueryResultFlags> flags);
+		void vkCmdCopyQueryPoolResults(Buffer commandBuffer, Pool queryPool, int firstQuery, int queryCount, VulkanBuffer dstBuffer, long dstOffset, long stride, BitField<VkQueryResultFlags> flags);
 	}
 }

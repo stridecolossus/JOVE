@@ -6,7 +6,7 @@ import java.lang.foreign.*;
 
 import org.sarge.jove.common.Handle;
 import org.sarge.jove.foreign.NativeStructure;
-import org.sarge.jove.util.EnumMask;
+import org.sarge.jove.util.BitField;
 
 /**
  * Vulkan structure.
@@ -15,7 +15,7 @@ import org.sarge.jove.util.EnumMask;
 public class VkShaderModuleCreateInfo implements NativeStructure {
 	public VkStructureType sType;
 	public Handle pNext;
-	public EnumMask<VkShaderModuleCreateFlags> flags;
+	public BitField<VkShaderModuleCreateFlags> flags;
 	public long codeSize;
 	public byte[] pCode;
 

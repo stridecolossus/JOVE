@@ -11,7 +11,7 @@ import org.sarge.jove.platform.vulkan.*;
 import org.sarge.jove.platform.vulkan.core.*;
 import org.sarge.jove.platform.vulkan.core.WorkQueue.Family;
 import org.sarge.jove.platform.vulkan.image.*;
-import org.sarge.jove.util.EnumMask;
+import org.sarge.jove.util.BitField;
 
 /**
  * A <i>pipeline barrier</i> is a command used to synchronize access to memory resources within the pipeline.
@@ -26,8 +26,8 @@ import org.sarge.jove.util.EnumMask;
  */
 public class Barrier implements Command {
 	private final Pipeline.Library library;
-	private final EnumMask<VkPipelineStageFlags> source, destination;
-	private final EnumMask<VkDependencyFlags> flags;
+	private final BitField<VkPipelineStageFlags> source, destination;
+	private final BitField<VkDependencyFlags> flags;
 	private final VkMemoryBarrier[] memory;
 	private final VkBufferMemoryBarrier[] buffers;
 	private final VkImageMemoryBarrier[] images;
@@ -42,9 +42,9 @@ public class Barrier implements Command {
 	 */
 	private Barrier(Pipeline.Library library, Set<VkPipelineStageFlags> source, Set<VkPipelineStageFlags> destination, Set<VkDependencyFlags> flags, BarrierHelper barriers) {
 		this.library = requireNonNull(library);
-		this.source = new EnumMask<>(source);
-		this.destination = new EnumMask<>(destination);
-		this.flags = new EnumMask<>(flags);
+		this.source = new BitField<>(source);
+		this.destination = new BitField<>(destination);
+		this.flags = new BitField<>(flags);
 		this.memory = barriers.get(VkMemoryBarrier.class);
 		this.buffers = barriers.get(VkBufferMemoryBarrier.class);
 		this.images = barriers.get(VkImageMemoryBarrier.class);
@@ -118,7 +118,7 @@ public class Barrier implements Command {
 		 * @param barrier			Barrier
 		 */
 		public Builder add(Set<VkAccessFlags> source, Set<VkAccessFlags> destination, BarrierType barrier) {
-			final NativeStructure structure = barrier.populate(new EnumMask<>(source), new EnumMask<>(destination));
+			final NativeStructure structure = barrier.populate(new BitField<>(source), new BitField<>(destination));
 			final var list = barriers.computeIfAbsent(structure.getClass(), _ -> new ArrayList<>());
 			list.add(structure);
 			return this;
@@ -150,14 +150,14 @@ public class Barrier implements Command {
 		 * @param destAccess	Destination access flags
 		 * @return Descriptor for this barrier
 		 */
-		NativeStructure populate(EnumMask<VkAccessFlags> srcAccess, EnumMask<VkAccessFlags> destAccess);
+		NativeStructure populate(BitField<VkAccessFlags> srcAccess, BitField<VkAccessFlags> destAccess);
 
 		/**
 		 * Memory barrier.
 		 */
 		public record MemoryBarrier() implements BarrierType {
 			@Override
-			public VkMemoryBarrier populate(EnumMask<VkAccessFlags> srcAccess, EnumMask<VkAccessFlags> destAccess) {
+			public VkMemoryBarrier populate(BitField<VkAccessFlags> srcAccess, BitField<VkAccessFlags> destAccess) {
 				final var barrier = new VkMemoryBarrier();
 				barrier.sType = VkStructureType.MEMORY_BARRIER;
 				barrier.srcAccessMask = srcAccess;
@@ -205,7 +205,7 @@ public class Barrier implements Command {
     		}
 
     		@Override
-			public VkBufferMemoryBarrier populate(EnumMask<VkAccessFlags> srcAccess, EnumMask<VkAccessFlags> destAccess) {
+			public VkBufferMemoryBarrier populate(BitField<VkAccessFlags> srcAccess, BitField<VkAccessFlags> destAccess) {
 				final var barrier = new VkBufferMemoryBarrier();
 				barrier.sType = VkStructureType.BUFFER_MEMORY_BARRIER;
 				barrier.buffer = buffer.handle();
@@ -259,7 +259,7 @@ public class Barrier implements Command {
     		}
 
     		@Override
-    		public VkImageMemoryBarrier populate(EnumMask<VkAccessFlags> srcAccess, EnumMask<VkAccessFlags> destAccess) {
+    		public VkImageMemoryBarrier populate(BitField<VkAccessFlags> srcAccess, BitField<VkAccessFlags> destAccess) {
 				final var barrier = new VkImageMemoryBarrier();
 				barrier.sType = VkStructureType.IMAGE_MEMORY_BARRIER;
 				barrier.image = image.handle();

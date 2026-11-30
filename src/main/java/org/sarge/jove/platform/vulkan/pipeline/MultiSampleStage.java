@@ -10,6 +10,7 @@ import org.sarge.jove.util.IntEnum.ReverseMapping;
  * @author Sarge
  */
 public class MultiSampleStage {
+	private final ReverseMapping<VkSampleCountFlags> mapping = new ReverseMapping<>(VkSampleCountFlags.class);
 	private final VkPipelineMultisampleStateCreateInfo info = new VkPipelineMultisampleStateCreateInfo();
 
 	public MultiSampleStage() {
@@ -26,7 +27,7 @@ public class MultiSampleStage {
 	 * @see #samples(int)
 	 */
 	public MultiSampleStage rasterizationSamples(VkSampleCountFlags rasterizationSamples) {
-		info.rasterizationSamples = new EnumMask<>(rasterizationSamples);
+		info.rasterizationSamples = new BitField<>(rasterizationSamples);
 		return this;
 	}
 
@@ -37,7 +38,7 @@ public class MultiSampleStage {
 	 * @see #samples(VkSampleCount)
 	 */
 	public MultiSampleStage samples(int rasterizationSamples) {
-		final VkSampleCountFlags count = ReverseMapping.mapping(VkSampleCountFlags.class).map(rasterizationSamples);
+		final VkSampleCountFlags count = mapping.map(rasterizationSamples);
 		return rasterizationSamples(count);
 	}
 

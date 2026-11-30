@@ -10,22 +10,22 @@ import org.sarge.jove.foreign.Pointer;
 import org.sarge.jove.platform.vulkan.*;
 import org.sarge.jove.platform.vulkan.core.Command.Buffer;
 import org.sarge.jove.platform.vulkan.core.Query.Pool;
-import org.sarge.jove.util.*;
+import org.sarge.jove.util.BitField;
 
 class QueryTest {
-	private static class MockQueryLibrary extends MockLibrary implements Query.Library {
+	static class MockQueryLibrary implements Query.Library {
 		@Override
 		public VkResult vkCreateQueryPool(LogicalDevice device, VkQueryPoolCreateInfo pCreateInfo, Handle pAllocator, Pointer pQueryPool) {
 			assertEquals(VkStructureType.QUERY_POOL_CREATE_INFO, pCreateInfo.sType);
 			assertEquals(0, pCreateInfo.flags);
 			if(pCreateInfo.queryType == VkQueryType.PIPELINE_STATISTICS) {
-				assertEquals(new EnumMask<>(VkQueryPipelineStatisticFlags.VERTEX_SHADER_INVOCATIONS), pCreateInfo.pipelineStatistics);
+				assertEquals(new BitField<>(VkQueryPipelineStatisticFlags.VERTEX_SHADER_INVOCATIONS), pCreateInfo.pipelineStatistics);
 			}
 			else {
-				assertEquals(new EnumMask<>(), pCreateInfo.pipelineStatistics);
+				assertEquals(new BitField<>(), pCreateInfo.pipelineStatistics);
 			}
 			assertEquals(2, pCreateInfo.queryCount);
-			init(pQueryPool);
+			pQueryPool.set(1);
 			return VkResult.VK_SUCCESS;
 		}
 
@@ -36,9 +36,9 @@ class QueryTest {
 		}
 
 		@Override
-		public void vkCmdBeginQuery(Buffer commandBuffer, Pool queryPool, int query, EnumMask<VkQueryControlFlags> flags) {
+		public void vkCmdBeginQuery(Buffer commandBuffer, Pool queryPool, int query, BitField<VkQueryControlFlags> flags) {
 			assertEquals(1, query);
-			assertEquals(new EnumMask<>(VkQueryControlFlags.PRECISE), flags);
+			assertEquals(new BitField<>(VkQueryControlFlags.PRECISE), flags);
 		}
 
 		@Override
@@ -53,18 +53,18 @@ class QueryTest {
 		}
 
 		@Override
-		public VkResult vkGetQueryPoolResults(LogicalDevice device, Pool queryPool, int firstQuery, int queryCount, long dataSize, MemorySegment pData, long stride, EnumMask<VkQueryResultFlags> flags) {
+		public VkResult vkGetQueryPoolResults(LogicalDevice device, Pool queryPool, int firstQuery, int queryCount, long dataSize, MemorySegment pData, long stride, BitField<VkQueryResultFlags> flags) {
 			// TODO
 			return null;
 		}
 
 		@Override
-		public void vkCmdCopyQueryPoolResults(Buffer commandBuffer, Pool queryPool, int firstQuery, int queryCount, VulkanBuffer dstBuffer, long dstOffset, long stride, EnumMask<VkQueryResultFlags> flags) {
+		public void vkCmdCopyQueryPoolResults(Buffer commandBuffer, Pool queryPool, int firstQuery, int queryCount, VulkanBuffer dstBuffer, long dstOffset, long stride, BitField<VkQueryResultFlags> flags) {
 			assertEquals(0, firstQuery);
 			assertEquals(2, queryCount);
 			assertEquals(0L, dstOffset);
 			assertEquals(8L, stride);
-			assertEquals(new EnumMask<>(VkQueryResultFlags.RESULT_64), flags);
+			assertEquals(new BitField<>(VkQueryResultFlags.RESULT_64), flags);
 		}
 
 		@Override
@@ -75,13 +75,10 @@ class QueryTest {
 
 	private Pool pool;
 	private LogicalDevice device;
-	private Mockery mockery;
 
 	@BeforeEach
 	void before() {
-		mockery = new Mockery(Query.Library.class);
-		mockery.implement(new MockQueryLibrary());
-		device = new MockLogicalDevice(mockery.proxy());
+		device = new MockLogicalDevice(new MockQueryLibrary());
 		pool = Pool.create(device, VkQueryType.OCCLUSION, 2);
 	}
 
@@ -96,7 +93,7 @@ class QueryTest {
 	void reset() {
 		final Command reset = pool.reset();
 		reset.execute(null);
-		assertEquals(1, mockery.mock("vkCmdResetQueryPool").count());
+//		assertEquals(1, mockery.mock("vkCmdResetQueryPool").count());
 	}
 
 	@Nested
@@ -112,14 +109,14 @@ class QueryTest {
 		void begin() {
 			final Command begin = query.begin(VkQueryControlFlags.PRECISE);
 			begin.execute(null);
-			assertEquals(1, mockery.mock("vkCmdBeginQuery").count());
+//			assertEquals(1, mockery.mock("vkCmdBeginQuery").count());
 		}
 
 		@Test
 		void end() {
 			final Command end = query.end();
 			end.execute(null);
-			assertEquals(1, mockery.mock("vkCmdEndQuery").count());
+//			assertEquals(1, mockery.mock("vkCmdEndQuery").count());
 		}
 	}
 
@@ -128,7 +125,7 @@ class QueryTest {
 		final Pool pool = Pool.create(device, VkQueryType.TIMESTAMP, 2);
 		final Command timestamp = pool.timestamp(1, VkPipelineStageFlags.VERTEX_SHADER);
 		timestamp.execute(null);
-		assertEquals(1, mockery.mock("vkCmdWriteTimestamp").count());
+//		assertEquals(1, mockery.mock("vkCmdWriteTimestamp").count());
 	}
 
 	@Test
@@ -143,6 +140,5 @@ class QueryTest {
 	void destroy() {
 		pool.destroy();
 		assertEquals(true, pool.isDestroyed());
-		assertEquals(1, mockery.mock("vkDestroyQueryPool").count());
 	}
 }

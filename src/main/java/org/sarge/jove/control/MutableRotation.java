@@ -21,19 +21,10 @@ public class MutableRotation implements Transform {
 	}
 
 	/**
-	 * Creates an adapter for this rotation using the given function to calculate the matrix.
-	 * @param function Cosine function
-	 * @return This rotation using the given function
+	 * @return This rotation as an axis-angle
 	 */
-	public MutableRotation with(CosineFunction function) {
-		requireNonNull(function);
-
-		return new MutableRotation(rotation.axis()) {
-			@Override
-			public Matrix matrix() {
-				return rotation.matrix(function);
-			}
-		};
+	public AxisAngle toAxisAngle() {
+		return rotation;
 	}
 
 	@Override
@@ -57,6 +48,22 @@ public class MutableRotation implements Transform {
 		this.rotation = requireNonNull(rotation);
 	}
 	// TODO - needed?
+
+	/**
+	 * Creates an adapter for this rotation using the given function to calculate the matrix.
+	 * @param function Cosine function
+	 * @return This rotation using the given function
+	 */
+	public MutableRotation with(CosineFunction function) {
+		requireNonNull(function);
+
+		return new MutableRotation(rotation.axis()) {
+			@Override
+			public Matrix matrix() {
+				return rotation.matrix(function);
+			}
+		};
+	}
 
 	@Override
 	public int hashCode() {

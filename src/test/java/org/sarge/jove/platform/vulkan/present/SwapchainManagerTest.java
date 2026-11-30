@@ -29,7 +29,7 @@ class SwapchainManagerTest {
 
 	@BeforeEach
 	void before() {
-		final var device = new MockLogicalDevice();
+		final var device = new MockLogicalDevice(null); // TODO - no ctor?
 
 		format = new SurfaceFormatWrapper(VkFormat.R32G32B32_SFLOAT, VkColorSpaceKHR.SRGB_NONLINEAR_KHR);
 
@@ -68,6 +68,7 @@ class SwapchainManagerTest {
 	void recreate() {
 		final Swapchain previous = manager.swapchain();
 		manager.recreate();
+
 		final Swapchain swapchain = manager.swapchain();
 		assertEquals(false, swapchain.isDestroyed());
 		assertNotSame(previous, swapchain);

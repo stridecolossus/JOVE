@@ -7,7 +7,6 @@ import java.lang.foreign.*;
 import java.lang.invoke.*;
 import java.lang.reflect.Method;
 import java.util.*;
-import java.util.function.Function;
 
 /**
  * A <i>callback</i> is a marker interface for a native upcall method.
@@ -17,7 +16,7 @@ public interface Callback {
 	/**
 	 * Transformer factory for callback methods.
 	 */
-	class CallbackTransformerFactory implements Registry.Factory<Callback> {
+	class CallbackTransformerFactory implements Registry.TransformerFactory<Callback> {
 		private final Linker linker = Linker.nativeLinker();
 		private final Registry registry;
 
@@ -36,19 +35,20 @@ public interface Callback {
 		 */
 		@Override
 		public Transformer<Callback, MemorySegment> transformer(Class<? extends Callback> type) {
-			return new Transformer<>() {
-				private final Method method = method(type);
-
-				@Override
-				public MemorySegment marshal(Callback callback, SegmentAllocator allocator) {
-					return upcall(method, callback);
-				}
-
-				@Override
-				public Function<MemorySegment, Callback> unmarshal() {
-					throw new UnsupportedOperationException();
-				}
-			};
+			throw new UnsupportedOperationException("TODO");
+//			return new Transformer<>() {
+//				private final Method method = method(type);
+//
+//				@Override
+//				public MemorySegment marshal(Callback callback, SegmentAllocator allocator) {
+//					return upcall(method, callback);
+//				}
+//
+//				@Override
+//				public Function<MemorySegment, Callback> unmarshal() {
+//					throw new UnsupportedOperationException();
+//				}
+//			};
 		}
 
 		/**

@@ -38,7 +38,7 @@ import org.sarge.jove.util.IntEnum.ReverseMapping;
  * @author Sarge
  */
 public class FormatBuilder {
-	private static final ReverseMapping<VkFormat> MAPPING = ReverseMapping.mapping(VkFormat.class);
+	private static final ReverseMapping<VkFormat> MAPPING = new ReverseMapping<>(VkFormat.class);
 
 	/**
 	 * Vulkan numeric formats.

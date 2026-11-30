@@ -9,29 +9,46 @@ import org.sarge.jove.common.Handle;
 import org.sarge.jove.foreign.Pointer;
 import org.sarge.jove.platform.vulkan.*;
 import org.sarge.jove.platform.vulkan.core.*;
+import org.sarge.jove.platform.vulkan.core.Command.Buffer;
 import org.sarge.jove.platform.vulkan.present.MockSwapchain;
 import org.sarge.jove.platform.vulkan.render.Dependency.Properties;
-import org.sarge.jove.util.*;
+import org.sarge.jove.util.BitField;
 
 class RenderPassTest {
-	@SuppressWarnings("unused")
-	private static class MockRenderPassLibrary extends MockLibrary {
+
+	static class MockRenderPassLibrary implements RenderPass.Library {
+		@Override
 		public VkResult vkCreateRenderPass(LogicalDevice device, VkRenderPassCreateInfo pCreateInfo, Handle pAllocator, Pointer pRenderPass) {
-			assertEquals(new EnumMask<>(), pCreateInfo.flags);
+			assertEquals(new BitField<>(), pCreateInfo.flags);
 			assertEquals(1, pCreateInfo.attachmentCount);
 			assertEquals(1, pCreateInfo.pAttachments.length);
 			assertEquals(1, pCreateInfo.subpassCount);
 			assertEquals(1, pCreateInfo.pAttachments.length);
 			assertEquals(1, pCreateInfo.dependencyCount);
 			assertEquals(1, pCreateInfo.pAttachments.length);
-			init(pRenderPass);
+			pRenderPass.set(1);
 			return VkResult.VK_SUCCESS;
+		}
+
+		@Override
+		public void vkCmdNextSubpass(Buffer commandBuffer, VkSubpassContents contents) {
+		}
+
+		@Override
+		public void vkGetRenderAreaGranularity(LogicalDevice dev, RenderPass renderPass, VkExtent2D pGranularity) {
+		}
+
+		@Override
+		public void vkCmdClearAttachments(Buffer commandBuffer, int attachmentCount, VkClearAttachment[] pAttachments, int rectCount, VkClearRect[] pRects) {
+		}
+
+		@Override
+		public void vkDestroyRenderPass(LogicalDevice device, RenderPass renderPass, Handle pAllocator) {
 		}
 	}
 
 	private RenderPass pass;
 	private ColourAttachment attachment;
-	private Mockery mockery;
 
 	@BeforeEach
 	void before() {
@@ -48,14 +65,11 @@ class RenderPassTest {
 				Set.of()
 		);
 
-		// Init library
-		mockery = new Mockery(new MockRenderPassLibrary(), RenderPass.Library.class);
-
 		// Create render pass
 		pass = new RenderPass.Builder()
 				.add(subpass)
 				.dependency(dependency)
-				.build(new MockLogicalDevice(mockery.proxy()));
+				.build(new MockLogicalDevice(new MockRenderPassLibrary()));
 	}
 
 	@Test
@@ -71,13 +85,12 @@ class RenderPassTest {
 	@Test
 	void empty() {
 		final var builder = new RenderPass.Builder();
-		assertThrows(IllegalArgumentException.class, () -> builder.build(new MockLogicalDevice(mockery.proxy())));
+		assertThrows(IllegalArgumentException.class, () -> builder.build(pass.device()));
 	}
 
 	@Test
 	void destroy() {
 		pass.destroy();
 		assertTrue(pass.isDestroyed());
-		assertEquals(1, mockery.mock("vkDestroyRenderPass").count());
 	}
 }

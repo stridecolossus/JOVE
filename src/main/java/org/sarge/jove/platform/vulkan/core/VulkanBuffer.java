@@ -14,7 +14,7 @@ import org.sarge.jove.foreign.*;
 import org.sarge.jove.platform.vulkan.*;
 import org.sarge.jove.platform.vulkan.core.Command.Buffer;
 import org.sarge.jove.platform.vulkan.memory.*;
-import org.sarge.jove.util.EnumMask;
+import org.sarge.jove.util.BitField;
 
 /**
  * A <i>Vulkan buffer</i> is used to transfer data to and from the hardware.
@@ -224,8 +224,8 @@ public class VulkanBuffer extends VulkanObject {
 			// Build buffer descriptor
 			final var info = new VkBufferCreateInfo();
 			info.sType = VkStructureType.BUFFER_CREATE_INFO;
-			info.flags = new EnumMask<>();
-			info.usage = new EnumMask<>(properties.usage());
+			info.flags = new BitField<>();
+			info.usage = new BitField<>(properties.usage());
 			info.sharingMode = properties.mode();
 			info.size = requireOneOrMore(length);
 			// TODO - queue families

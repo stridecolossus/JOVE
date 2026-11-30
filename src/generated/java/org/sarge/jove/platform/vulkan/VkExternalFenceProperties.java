@@ -6,7 +6,7 @@ import java.lang.foreign.*;
 
 import org.sarge.jove.foreign.NativeStructure;
 import org.sarge.jove.common.Handle;
-import org.sarge.jove.util.EnumMask;
+import org.sarge.jove.util.BitField;
 import org.sarge.jove.platform.vulkan.*;
 
 /**
@@ -16,9 +16,9 @@ import org.sarge.jove.platform.vulkan.*;
 public class VkExternalFenceProperties implements NativeStructure {
 	public VkStructureType sType;
 	public Handle pNext;
-	public EnumMask<VkExternalFenceHandleTypeFlags> exportFromImportedHandleTypes;
-	public EnumMask<VkExternalFenceHandleTypeFlags> compatibleHandleTypes;
-	public EnumMask<VkExternalFenceFeatureFlags> externalFenceFeatures;
+	public BitField<VkExternalFenceHandleTypeFlags> exportFromImportedHandleTypes;
+	public BitField<VkExternalFenceHandleTypeFlags> compatibleHandleTypes;
+	public BitField<VkExternalFenceFeatureFlags> externalFenceFeatures;
 
 	@Override
 	public GroupLayout layout() {

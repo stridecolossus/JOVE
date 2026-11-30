@@ -6,7 +6,7 @@ import java.lang.foreign.*;
 
 import org.sarge.jove.foreign.NativeStructure;
 import org.sarge.jove.common.Handle;
-import org.sarge.jove.util.EnumMask;
+import org.sarge.jove.util.BitField;
 import org.sarge.jove.platform.vulkan.*;
 
 /**
@@ -14,7 +14,7 @@ import org.sarge.jove.platform.vulkan.*;
  * This class has been code-generated.
  */
 public class VkQueueFamilyProperties implements NativeStructure {
-	public EnumMask<VkQueueFlags> queueFlags;
+	public BitField<VkQueueFlags> queueFlags;
 	public int queueCount;
 	public int timestampValidBits;
 	public VkExtent3D minImageTransferGranularity;

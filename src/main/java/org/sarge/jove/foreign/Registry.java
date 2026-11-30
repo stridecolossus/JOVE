@@ -5,113 +5,88 @@ import static java.util.Objects.requireNonNull;
 import java.util.*;
 
 /**
- * A <i>registry</i> maps built-in and domain types to the corresponding native transformer.
+ * A <i>registry</i> maps built-in and domain types to a corresponding native transformer.
  * @author Sarge
  */
 public class Registry {
 	/**
-	 * A <i>transformer factory</i> generates a transformer for a given subclass.
-	 * @param <T> Type
+	 * A <i>transformer factory</i> generates a transformer for a given sub-type.
+	 * @param <T> Super-type
 	 */
 	@FunctionalInterface
-	public interface Factory<T> {
+	public interface TransformerFactory<T> {
 		/**
-		 * Creates a transformer for the given type.
-		 * @param type Type
+		 * Determines the transformer for the given type.
+		 * @param type Type to transform
 		 * @return Transformer
 		 */
 		Transformer<T, ?> transformer(Class<? extends T> type);
 	}
 
 	@SuppressWarnings("rawtypes")
-	private final Map<Class<?>, Transformer> registry = new HashMap<>();
-	private final Map<Class<?>, Factory<?>> factories = new HashMap<>();
+	private final Map<Class, TransformerFactory> factories = new HashMap<>();
+
+	@SuppressWarnings("rawtypes")
+	private final Map<Class, Transformer> registry = new HashMap<>();
 
 	/**
-	 * Finds the registered transformer for the given type.
-	 * @param type Type
+	 * Determines the transformer for the given type.
+	 * @param <T> Type
+	 * @param type Type to be transformed
 	 * @return Transformer
+	 * @throws IllegalArgumentException if the type is not supported
 	 */
-	@SuppressWarnings("rawtypes")
-	public Optional<Transformer> transformer(Class<?> type) {
-		return Optional
-				.ofNullable(registry.get(type))
-				.or(() -> find(type));
+	@SuppressWarnings("unchecked")
+	public <T> Transformer<T, ?> transformer(Class<? extends T> type) {
+		requireNonNull(type);
+		return registry.computeIfAbsent(type, this::find);
 	}
 
-	/**
-	 * Finds and registers the transformer for the given type.
-	 * @param type Type
-	 * @return Transformer
-	 */
-	@SuppressWarnings("rawtypes")
-	private Optional<Transformer> find(Class<?> type) {
+	@SuppressWarnings({ "unchecked", "rawtypes" })
+	private Transformer find(Class<?> type) {
+		// Check for arrays of supported types
 		if(type.isArray()) {
-			final Class<?> component = type.getComponentType();
-    		final Optional<Transformer> array = transformer(component).map(Transformer::array);
-    		register(type, array);
-    		return array;
-    	}
-		else {
-			final Optional<Transformer> transformer = find(type, registry).or(() -> factory(type));
-    		register(type, transformer);
-			return transformer;
+			final var component = find(type.componentType());
+			return new ArrayTransformer(component);
 		}
-	}
 
-	/**
-	 * Finds the value in the given map with a supertype of the given type.
-	 * @param <T> Value type
-	 * @param type		Type
-	 * @param map		Map indexed by type
-	 * @return Matched value
-	 */
-	private static <T> Optional<T> find(Class<?> type, Map<Class<?>, T> map) {
-		return map
+		// Lookup factory for this sub-type
+		final var factory = factories
 				.keySet()
 				.stream()
-				.filter(base -> base.isAssignableFrom(type))
+				.filter(e -> e.isAssignableFrom(type))
+				.map(factories::get)
 				.findAny()
-				.map(map::get);
+				.orElseThrow(() -> new IllegalArgumentException("Unsupported type: " + type));
+
+		// Derive transformer
+		final var transformer = factory.transformer(type);
+		if(transformer == null) {
+			throw new NullPointerException("Factory returned null transformer: " + type);
+		}
+
+		return transformer;
 	}
 
 	/**
-	 * Generates a transformer from a factory supporting the given type.
-	 * @param type Type
-	 * @return Generated transformer
-	 */
-	@SuppressWarnings({"rawtypes", "unchecked"})
-	private Optional<Transformer> factory(Class<?> type) {
-		return find(type, factories).map(factory -> factory.transformer((Class) type));
-	}
-
-	/**
-	 * Registers a derived transformer as a side-effect.
-	 */
-	@SuppressWarnings("rawtypes")
-	private void register(Class<?> type, Optional<Transformer> transformer) {
-		transformer.ifPresent(t -> registry.put(type, t));
-	}
-
-	/**
-	 * Registers the transformer for the given type.
+	 * Registers a transformer for the given type.
+	 * Note that sub-classes of the given type are automatically handled by this transformer unless specifically over-ridden.
 	 * @param <T> Type
 	 * @param type				Type
 	 * @param transformer		Transformer
 	 */
-	public <T> void add(Class<T> type, Transformer<? extends T, ?> transformer) {
-		requireNonNull(type);
-		requireNonNull(transformer);
-		registry.put(type, transformer);
+	public <T> void register(Class<T> type, Transformer<T, ?> transformer) {
+		// TODO - only factory if non-final and not-interface???
+		register(type, _ -> transformer);
 	}
 
 	/**
-	 * Registers a transformer factory for the given type.
+	 * Registers a transformer factory for the given super-type.
 	 * @param <T> Type
-	 * @param type			Type
-	 * @param factory		Transformer factory
+	 * @param type				Type
+	 * @param factory			Transformer factory
 	 */
-	public <T> void add(Class<T> type, Factory<? extends T> factory) {
+	public <T, N> void register(Class<? extends T> type, TransformerFactory<T> factory) {
 		requireNonNull(type);
 		requireNonNull(factory);
 		factories.put(type, factory);

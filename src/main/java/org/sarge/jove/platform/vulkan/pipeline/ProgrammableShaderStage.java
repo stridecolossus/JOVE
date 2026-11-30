@@ -4,10 +4,10 @@ import static java.util.Objects.requireNonNull;
 import static org.sarge.jove.util.Validation.requireNotEmpty;
 
 import org.sarge.jove.platform.vulkan.*;
-import org.sarge.jove.util.EnumMask;
+import org.sarge.jove.util.BitField;
 
 /**
- * A <i>programmable shader stage</i> defines a pipeline stage implemented by a {@link Shader} module.
+ * A <i>programmable shader stage</i> is implemented by a {@link Shader} module.
  * @author Sarge
  */
 public record ProgrammableShaderStage(VkShaderStageFlags stage, Shader shader, String name, SpecialisationConstants constants) {
@@ -59,8 +59,8 @@ public record ProgrammableShaderStage(VkShaderStageFlags stage, Shader shader, S
 	VkPipelineShaderStageCreateInfo descriptor() {
 		final var info = new VkPipelineShaderStageCreateInfo();
 		info.sType = VkStructureType.PIPELINE_SHADER_STAGE_CREATE_INFO;
-		info.flags = new EnumMask<>();
-		info.stage = new EnumMask<>(stage);
+		info.flags = new BitField<>();
+		info.stage = new BitField<>(stage);
 		info.module = shader.handle();
 		info.pName = name;
 		if(constants != null) {

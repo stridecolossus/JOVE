@@ -6,7 +6,7 @@ import java.lang.foreign.*;
 
 import org.sarge.jove.foreign.NativeStructure;
 import org.sarge.jove.common.Handle;
-import org.sarge.jove.util.EnumMask;
+import org.sarge.jove.util.BitField;
 import org.sarge.jove.platform.vulkan.*;
 
 /**
@@ -14,7 +14,7 @@ import org.sarge.jove.platform.vulkan.*;
  * This class has been code-generated.
  */
 public class VkImageSubresourceLayers implements NativeStructure {
-	public EnumMask<VkImageAspectFlags> aspectMask;
+	public BitField<VkImageAspectFlags> aspectMask;
 	public int mipLevel;
 	public int baseArrayLayer;
 	public int layerCount;

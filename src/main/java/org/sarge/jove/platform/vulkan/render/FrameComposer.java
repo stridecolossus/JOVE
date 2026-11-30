@@ -2,8 +2,6 @@ package org.sarge.jove.platform.vulkan.render;
 
 import static java.util.Objects.requireNonNull;
 
-import java.util.Set;
-
 import org.sarge.jove.platform.vulkan.*;
 import org.sarge.jove.platform.vulkan.core.Command;
 import org.sarge.jove.platform.vulkan.core.Command.Buffer;
@@ -76,6 +74,6 @@ public class FrameComposer {
 	 * @param buffer Recording buffer
 	 */
 	protected void begin(Buffer buffer) {
-		buffer.begin(null, Set.of(VkCommandBufferUsageFlags.ONE_TIME_SUBMIT));
+		buffer.begin(VkCommandBufferUsageFlags.ONE_TIME_SUBMIT);
 	}
 }

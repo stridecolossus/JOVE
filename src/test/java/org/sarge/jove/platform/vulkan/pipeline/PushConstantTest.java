@@ -10,9 +10,9 @@ import org.junit.jupiter.api.*;
 import org.sarge.jove.common.Handle;
 import org.sarge.jove.platform.vulkan.*;
 import org.sarge.jove.platform.vulkan.core.*;
-import org.sarge.jove.platform.vulkan.core.Command.Buffer;
+import org.sarge.jove.platform.vulkan.pipeline.PipelineLayoutTest.MockPipelineLayoutLibrary;
 import org.sarge.jove.platform.vulkan.pipeline.PushConstant.Range;
-import org.sarge.jove.util.*;
+import org.sarge.jove.util.BitField;
 
 public class PushConstantTest {
 	private PushConstant constant;
@@ -47,7 +47,7 @@ public class PushConstantTest {
     	void populate() {
     		final Range range = new Range(0, 4, Set.of(VERTEX));
     		final VkPushConstantRange descriptor = range.populate();
-    		assertEquals(new EnumMask<>(VERTEX), descriptor.stageFlags);
+    		assertEquals(new BitField<>(VERTEX), descriptor.stageFlags);
     		assertEquals(0, descriptor.offset);
     		assertEquals(4, descriptor.size);
     	}
@@ -130,24 +130,12 @@ public class PushConstantTest {
 	@DisplayName("A push constant update...")
 	@Nested
 	class UpdatedCommandTest {
-		@SuppressWarnings("unused")
-		private static class MockUpdateLibrary {
-			public void vkCmdPushConstants(Buffer commandBuffer, PipelineLayout layout, EnumMask<VkShaderStageFlags> stageFlags, int offset, int size, Handle pValues) {
-				assertNotNull(layout);
-				assertNotEquals(0, stageFlags.bits());
-				assertEquals(0, offset);
-				assertTrue(offset + size <= pValues.address().byteSize());
-				assertEquals(0, size % 4);
-			}
-		}
-
 		private PipelineLayout layout;
 		private LogicalDevice device;
 
 		@BeforeEach
 		void before() {
-			final var mockery  = new Mockery(new MockUpdateLibrary(), PipelineLayout.Library.class);
-			device = new MockLogicalDevice(mockery.proxy());
+			device = new MockLogicalDevice(new MockPipelineLayoutLibrary());
 			layout = new PipelineLayout(new Handle(2), device, constant);
 		}
 

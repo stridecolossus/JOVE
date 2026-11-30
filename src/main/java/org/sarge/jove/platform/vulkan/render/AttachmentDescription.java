@@ -4,7 +4,7 @@ import static java.util.Objects.requireNonNull;
 import static org.sarge.jove.platform.vulkan.VkAttachmentLoadOp.LOAD;
 
 import org.sarge.jove.platform.vulkan.*;
-import org.sarge.jove.util.EnumMask;
+import org.sarge.jove.util.BitField;
 import org.sarge.jove.util.IntEnum.ReverseMapping;
 
 /**
@@ -74,7 +74,7 @@ public record AttachmentDescription(VkSampleCountFlags samples, LoadStore operat
 
 		final var attachment = new VkAttachmentDescription();
 		attachment.format = requireNonNull(format);
-		attachment.samples = new EnumMask<>(samples);
+		attachment.samples = new BitField<>(samples);
 		attachment.loadOp = operation.load;
 		attachment.storeOp = operation.store;
 		attachment.stencilLoadOp = stencil.load;
@@ -110,7 +110,7 @@ public record AttachmentDescription(VkSampleCountFlags samples, LoadStore operat
 	 * Builder for an attachment description.
 	 */
 	public static class Builder {
-		private final ReverseMapping<VkSampleCountFlags> mapping = ReverseMapping.mapping(VkSampleCountFlags.class);
+		private final ReverseMapping<VkSampleCountFlags> mapping = new ReverseMapping<>(VkSampleCountFlags.class);
 
 		private VkSampleCountFlags samples = VkSampleCountFlags.COUNT_1;
 		private LoadStore operation = LoadStore.DONT_CARE;

@@ -40,7 +40,7 @@ class LocalTransformTest {
 
 	@Test
 	void mutable() {
-		final var mutable = LocalTransform.mutable(new MutableRotation(new AxisAngle(Axis.X, 0)));
+		final var mutable = LocalTransform.mutable(new MutableRotation(Axis.X));
 		final Node node = new Node("whatever");
 		node.transform(mutable);
 		visitor.update(node);

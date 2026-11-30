@@ -6,7 +6,7 @@ import java.lang.foreign.*;
 
 import org.sarge.jove.foreign.NativeStructure;
 import org.sarge.jove.common.Handle;
-import org.sarge.jove.util.EnumMask;
+import org.sarge.jove.util.BitField;
 import org.sarge.jove.platform.vulkan.*;
 
 /**
@@ -17,7 +17,7 @@ public class VkImageFormatProperties implements NativeStructure {
 	public VkExtent3D maxExtent;
 	public int maxMipLevels;
 	public int maxArrayLayers;
-	public EnumMask<VkSampleCountFlags> sampleCounts;
+	public BitField<VkSampleCountFlags> sampleCounts;
 	public long maxResourceSize;
 
 	@Override

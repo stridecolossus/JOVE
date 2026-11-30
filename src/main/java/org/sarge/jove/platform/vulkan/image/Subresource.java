@@ -4,7 +4,7 @@ import static org.sarge.jove.util.Validation.*;
 import java.util.*;
 
 import org.sarge.jove.platform.vulkan.*;
-import org.sarge.jove.util.EnumMask;
+import org.sarge.jove.util.BitField;
 
 /**
  * A <i>subresource</i> defines a subset of the aspects, mip levels and array layers of an image.
@@ -48,7 +48,7 @@ public interface Subresource {
 	 */
 	static VkImageSubresourceRange range(Subresource subresource) {
 		final var range = new VkImageSubresourceRange();
-		range.aspectMask = new EnumMask<>(subresource.aspects());
+		range.aspectMask = new BitField<>(subresource.aspects());
 		range.baseMipLevel = subresource.mipLevel();
 		range.levelCount = subresource.levelCount();
 		range.baseArrayLayer = subresource.baseArrayLayer();
@@ -63,7 +63,7 @@ public interface Subresource {
 	 */
 	static VkImageSubresourceLayers layers(Subresource subresource) {
 		final var layers = new VkImageSubresourceLayers();
-		layers.aspectMask = new EnumMask<>(subresource.aspects());
+		layers.aspectMask = new BitField<>(subresource.aspects());
 		layers.mipLevel = subresource.mipLevel();
 		layers.baseArrayLayer = subresource.baseArrayLayer();
 		layers.layerCount = subresource.layerCount();

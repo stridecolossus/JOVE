@@ -6,7 +6,7 @@ import java.lang.foreign.*;
 
 import org.sarge.jove.foreign.NativeStructure;
 import org.sarge.jove.common.Handle;
-import org.sarge.jove.util.EnumMask;
+import org.sarge.jove.util.BitField;
 import org.sarge.jove.platform.vulkan.*;
 
 /**
@@ -20,7 +20,7 @@ public class VkPipelineRasterizationStateCreateInfo implements NativeStructure {
 	public boolean depthClampEnable;
 	public boolean rasterizerDiscardEnable;
 	public VkPolygonMode polygonMode;
-	public EnumMask<VkCullModeFlags> cullMode;
+	public BitField<VkCullModeFlags> cullMode;
 	public VkFrontFace frontFace;
 	public boolean depthBiasEnable;
 	public float depthBiasConstantFactor;

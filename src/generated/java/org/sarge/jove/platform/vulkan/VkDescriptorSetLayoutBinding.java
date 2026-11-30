@@ -6,7 +6,7 @@ import java.lang.foreign.*;
 
 import org.sarge.jove.foreign.NativeStructure;
 import org.sarge.jove.common.Handle;
-import org.sarge.jove.util.EnumMask;
+import org.sarge.jove.util.BitField;
 import org.sarge.jove.platform.vulkan.*;
 
 /**
@@ -17,7 +17,7 @@ public class VkDescriptorSetLayoutBinding implements NativeStructure {
 	public int binding;
 	public VkDescriptorType descriptorType;
 	public int descriptorCount;
-	public EnumMask<VkShaderStageFlags> stageFlags;
+	public BitField<VkShaderStageFlags> stageFlags;
 	public Handle[] pImmutableSamplers;
 
 	@Override

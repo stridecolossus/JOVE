@@ -2,6 +2,7 @@ package org.sarge.jove.platform.vulkan.present;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.sarge.jove.platform.vulkan.VkPresentModeKHR.*;
+import static org.sarge.jove.platform.vulkan.VkResult.VK_SUCCESS;
 
 import java.util.List;
 
@@ -23,13 +24,13 @@ class VulkanSurfaceTest {
 			assertNotNull(device);
 			assertNotNull(surface);
 			supported.set(1);
-			return VkResult.VK_SUCCESS;
+			return VK_SUCCESS;
 		}
 
 		@Override
 		public VkResult vkGetPhysicalDeviceSurfaceCapabilitiesKHR(PhysicalDevice device, VulkanSurface surface, VkSurfaceCapabilitiesKHR pSurfaceCapabilities) {
 			pSurfaceCapabilities.minImageCount = 2;
-			return VkResult.VK_SUCCESS;
+			return VK_SUCCESS;
 		}
 
 		@Override
@@ -45,7 +46,7 @@ class VulkanSurfaceTest {
 				supported.colorSpace = VkColorSpaceKHR.SRGB_NONLINEAR_KHR;
 				formats[0] = supported;
 			}
-			return VkResult.VK_SUCCESS;
+			return VK_SUCCESS;
 		}
 
 		@Override
@@ -59,7 +60,7 @@ class VulkanSurfaceTest {
 				modes[0] = FIFO_KHR;
 				modes[1] = MAILBOX_KHR;
 			}
-			return VkResult.VK_SUCCESS;
+			return VK_SUCCESS;
 		}
 
 		@Override
@@ -90,7 +91,7 @@ class VulkanSurfaceTest {
 
 	@Test
 	void presentation() {
-		final Family family = device.families().getFirst();
+		final Family family = device.families().iterator().next();
 		assertEquals(true, surface.isPresentationSupported(device, family));
 	}
 

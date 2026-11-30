@@ -6,7 +6,7 @@ import java.lang.foreign.*;
 
 import org.sarge.jove.foreign.NativeStructure;
 import org.sarge.jove.common.Handle;
-import org.sarge.jove.util.EnumMask;
+import org.sarge.jove.util.BitField;
 import org.sarge.jove.platform.vulkan.*;
 
 /**
@@ -15,7 +15,7 @@ import org.sarge.jove.platform.vulkan.*;
  */
 public class VkMemoryHeap implements NativeStructure {
 	public long size;
-	public EnumMask<VkMemoryHeapFlags> flags;
+	public BitField<VkMemoryHeapFlags> flags;
 
 	@Override
 	public GroupLayout layout() {

@@ -8,6 +8,7 @@ import java.util.List;
 
 import org.sarge.jove.common.*;
 import org.sarge.jove.foreign.*;
+import org.sarge.jove.foreign.StructureTransformer.StructureTransformerFactory;
 import org.sarge.jove.platform.desktop.Desktop.MainThread;
 import org.sarge.jove.platform.desktop.MonitorLibrary.DesktopDisplayMode;
 
@@ -61,11 +62,14 @@ public record Monitor(Handle handle, String name, Dimensions size, List<DisplayM
 	 */
 	@MainThread
 	public DisplayMode mode(Desktop desktop) {
+
+		// TODO - why do we need a separate registry here?
+
 		final var library = (MonitorLibrary) desktop.library();
 		final Handle handle = library.glfwGetVideoMode(this);
 
 		final var registry = new Registry();
-		registry.add(int.class, new PrimitiveTransformer<>(ValueLayout.JAVA_INT));
+		registry.register(int.class, new PrimitiveTransformer<>(ValueLayout.JAVA_INT));
 		final var factory = new StructureTransformerFactory(registry);
 		final var transformer = factory.transformer(DesktopDisplayMode.class);
 
@@ -128,6 +132,6 @@ public record Monitor(Handle handle, String name, Dimensions size, List<DisplayM
 			*/
 		};
 
-		return AbstractArrayTransformer.unmarshal(handle.address(), count.get(), builder::create);
+		return handle.array(count.get(), builder::create);
 	}
 }

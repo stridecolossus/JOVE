@@ -4,7 +4,7 @@ import java.util.List;
 
 import org.sarge.jove.platform.vulkan.*;
 import org.sarge.jove.platform.vulkan.core.*;
-import org.sarge.jove.util.EnumMask;
+import org.sarge.jove.util.BitField;
 
 public class MockSurfaceProperties implements VulkanSurface.Properties {
 	public static final VkSurfaceFormatKHR FORMAT = new SurfaceFormatWrapper(VkFormat.B8G8R8A8_UNORM, VkColorSpaceKHR.SRGB_NONLINEAR_KHR);
@@ -18,10 +18,10 @@ public class MockSurfaceProperties implements VulkanSurface.Properties {
 		capabilities.minImageExtent = extent(640, 480);
 		capabilities.maxImageExtent = extent(1024, 768);
 		capabilities.maxImageArrayLayers = 1;
-		capabilities.currentTransform = new EnumMask<>(VkSurfaceTransformFlagsKHR.IDENTITY_KHR);
-		capabilities.supportedUsageFlags = new EnumMask<>(VkImageUsageFlags.COLOR_ATTACHMENT);
-		capabilities.supportedTransforms = new EnumMask<>(VkSurfaceTransformFlagsKHR.IDENTITY_KHR);
-		capabilities.supportedCompositeAlpha = new EnumMask<>(VkCompositeAlphaFlagsKHR.OPAQUE_KHR);
+		capabilities.currentTransform = new BitField<>(VkSurfaceTransformFlagsKHR.IDENTITY_KHR);
+		capabilities.supportedUsageFlags = new BitField<>(VkImageUsageFlags.COLOR_ATTACHMENT);
+		capabilities.supportedTransforms = new BitField<>(VkSurfaceTransformFlagsKHR.IDENTITY_KHR);
+		capabilities.supportedCompositeAlpha = new BitField<>(VkCompositeAlphaFlagsKHR.OPAQUE_KHR);
 	}
 
 	private static VkExtent2D extent(int width, int height) {

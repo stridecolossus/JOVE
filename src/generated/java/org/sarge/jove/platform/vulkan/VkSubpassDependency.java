@@ -6,7 +6,7 @@ import java.lang.foreign.*;
 
 import org.sarge.jove.foreign.NativeStructure;
 import org.sarge.jove.common.Handle;
-import org.sarge.jove.util.EnumMask;
+import org.sarge.jove.util.BitField;
 import org.sarge.jove.platform.vulkan.*;
 
 /**
@@ -16,11 +16,11 @@ import org.sarge.jove.platform.vulkan.*;
 public class VkSubpassDependency implements NativeStructure {
 	public int srcSubpass;
 	public int dstSubpass;
-	public EnumMask<VkPipelineStageFlags> srcStageMask;
-	public EnumMask<VkPipelineStageFlags> dstStageMask;
-	public EnumMask<VkAccessFlags> srcAccessMask;
-	public EnumMask<VkAccessFlags> dstAccessMask;
-	public EnumMask<VkDependencyFlags> dependencyFlags;
+	public BitField<VkPipelineStageFlags> srcStageMask;
+	public BitField<VkPipelineStageFlags> dstStageMask;
+	public BitField<VkAccessFlags> srcAccessMask;
+	public BitField<VkAccessFlags> dstAccessMask;
+	public BitField<VkDependencyFlags> dependencyFlags;
 
 	@Override
 	public GroupLayout layout() {

@@ -1,6 +1,7 @@
 package org.sarge.jove.platform.vulkan.pipeline;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.sarge.jove.platform.vulkan.VkPipelineStageFlags.*;
 
 import java.util.Arrays;
 
@@ -8,19 +9,23 @@ import org.junit.jupiter.api.*;
 import org.sarge.jove.common.*;
 import org.sarge.jove.platform.vulkan.*;
 import org.sarge.jove.platform.vulkan.core.*;
+import org.sarge.jove.platform.vulkan.core.Command.Buffer;
 import org.sarge.jove.platform.vulkan.render.MockRenderPass;
-import org.sarge.jove.util.*;
+import org.sarge.jove.util.BitField;
 
 class GraphicsPipelineBuilderTest {
-	@SuppressWarnings("unused")
-	private static class MockCreatePipelineLibrary extends MockLibrary {
+	/**
+	 * Pipeline library.
+	 */
+	static class MockPipelineLibrary implements Pipeline.Library {
+		@Override
 		public VkResult vkCreateGraphicsPipelines(LogicalDevice device, PipelineCache pipelineCache, int createInfoCount, VkGraphicsPipelineCreateInfo[] pCreateInfos, Handle pAllocator, Handle[] pPipelines) {
 			// Check configuration
 			assertEquals(null, pipelineCache);
 			assertEquals(createInfoCount, pCreateInfos.length);
 
 			// Check pipeline descriptor
-			assertEquals(new EnumMask<>(), pCreateInfos[0].flags);
+			assertEquals(new BitField<>(), pCreateInfos[0].flags);
 			assertNotNull(pCreateInfos[0].layout);
 			assertNotNull(pCreateInfos[0].renderPass);
 			assertEquals(0, pCreateInfos[0].subpass);
@@ -29,31 +34,57 @@ class GraphicsPipelineBuilderTest {
 			assertNotNull(pCreateInfos[0].pViewportState);
 
 			// Check vertex shader provided
-			final var vertex = new EnumMask<>(VkShaderStageFlags.VERTEX);
+			final var vertex = new BitField<>(VkShaderStageFlags.VERTEX);
 			assertNotEquals(0, pCreateInfos[0].stageCount);
 			assertEquals(true, Arrays.stream(pCreateInfos[0].pStages).map(e -> e.stage).anyMatch(vertex::equals));
 
 			// Mock pipeline
 			assertEquals(1, pPipelines.length);
-			init(pPipelines);
+			pPipelines[0] = new Handle(1);
 			return VkResult.VK_SUCCESS;
+		}
+
+		@Override
+		public void vkCmdBindPipeline(Buffer commandBuffer, VkPipelineBindPoint pipelineBindPoint, Pipeline pipeline) {
+		}
+
+		@Override
+		public void vkCmdPipelineBarrier(
+				Buffer commandBuffer,
+				BitField<VkPipelineStageFlags> srcStageMask, BitField<VkPipelineStageFlags> dstStageMask,
+				BitField<VkDependencyFlags> dependencyFlags,
+				int memoryBarrierCount,
+				VkMemoryBarrier[] pMemoryBarriers,
+				int bufferMemoryBarrierCount,
+				VkBufferMemoryBarrier[] pBufferMemoryBarriers,
+				int imageMemoryBarrierCount,
+				VkImageMemoryBarrier[] pImageMemoryBarriers
+		)
+		{
+			assertEquals(new BitField<>(TOP_OF_PIPE), srcStageMask);
+			assertEquals(new BitField<>(TRANSFER), dstStageMask);
+			assertEquals(new BitField<>(VkDependencyFlags.DEVICE_GROUP), dependencyFlags);
+			assertEquals(memoryBarrierCount, pMemoryBarriers.length);
+			assertEquals(bufferMemoryBarrierCount, pBufferMemoryBarriers.length);
+			assertEquals(imageMemoryBarrierCount, pImageMemoryBarriers.length);
+		}
+
+		@Override
+		public void vkDestroyPipeline(LogicalDevice device, Pipeline pipeline, Handle pAllocator) {
 		}
 	}
 
 	private GraphicsPipelineBuilder builder;
 	private LogicalDevice device;
 	private ProgrammableShaderStage shader;
-	private Mockery mockery;
 
 	@BeforeEach
 	void before() {
-		mockery = new Mockery(new MockCreatePipelineLibrary(), Pipeline.Library.class);
-		device = new MockLogicalDevice(mockery.proxy());
+		device = new MockLogicalDevice(new MockPipelineLibrary());
 		shader = ProgrammableShaderStage.of(VkShaderStageFlags.VERTEX, new MockShader());
 		builder = new GraphicsPipelineBuilder();
 		builder.layout(new MockPipelineLayout());
 		builder.pass(new MockRenderPass());
-
 	}
 
 	@Test

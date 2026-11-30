@@ -6,7 +6,7 @@ import java.util.*;
 
 import org.sarge.jove.platform.vulkan.*;
 import org.sarge.jove.platform.vulkan.render.Attachment.*;
-import org.sarge.jove.util.EnumMask;
+import org.sarge.jove.util.BitField;
 
 /**
  * A <i>subpass</i> configures a stage of a {@link RenderPass}.
@@ -40,7 +40,7 @@ public record Subpass(Set<VkSubpassDescriptionFlags> flags, List<Reference> refe
 
 		// Init subpass descriptor
 		final var description = new VkSubpassDescription();
-		description.flags = new EnumMask<>(flags);
+		description.flags = new BitField<>(flags);
 		description.pipelineBindPoint = VkPipelineBindPoint.GRAPHICS;
 
 		// Order attachments by type

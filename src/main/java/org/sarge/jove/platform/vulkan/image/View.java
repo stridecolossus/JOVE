@@ -8,7 +8,7 @@ import org.sarge.jove.common.*;
 import org.sarge.jove.foreign.Pointer;
 import org.sarge.jove.platform.vulkan.*;
 import org.sarge.jove.platform.vulkan.core.*;
-import org.sarge.jove.util.EnumMask;
+import org.sarge.jove.util.BitField;
 
 /**
  * An <i>image view</i> is the entry-point for operations on an image.
@@ -50,7 +50,7 @@ public class View extends VulkanObject {
 
 	@Override
 	protected Destructor<View> destructor() {
-		final Library library = this.device().library();
+		final ViewLibrary library = this.device().library();
 		return library::vkDestroyImageView;
 	}
 
@@ -127,7 +127,7 @@ public class View extends VulkanObject {
 			// Build view descriptor
 			final var info = new VkImageViewCreateInfo();
 			info.sType = VkStructureType.IMAGE_VIEW_CREATE_INFO;
-			info.flags = new EnumMask<>();
+			info.flags = new BitField<>();
 			info.viewType = Objects.requireNonNullElseGet(type, () -> type(image));
 			info.format = image.descriptor().format();
 			info.image = image.handle();
@@ -135,7 +135,7 @@ public class View extends VulkanObject {
 			info.subresourceRange = Subresource.range(Objects.requireNonNullElseGet(subresource, image::descriptor));
 
 			// Allocate image view
-			final Library library = device.library();
+			final ViewLibrary library = device.library();
 			final Pointer pointer = new Pointer();
 			library.vkCreateImageView(device, info, null, pointer);
 
@@ -163,7 +163,7 @@ public class View extends VulkanObject {
 	 * Image view API.
 	 */
 	public // TODO
-	interface Library {
+	interface ViewLibrary {
 		/**
 		 * Creates an image view.
 		 * @param device			Logical device

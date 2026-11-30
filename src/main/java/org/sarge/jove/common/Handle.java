@@ -1,9 +1,11 @@
 package org.sarge.jove.common;
 
 import java.lang.foreign.*;
+import java.util.List;
 import java.util.function.Function;
+import java.util.stream.IntStream;
 
-import org.sarge.jove.foreign.Transformer;
+import org.sarge.jove.foreign.AbstractReferenceTransformer;
 
 /**
  * A <i>handle</i> is an immutable wrapper for a native memory address.
@@ -36,12 +38,30 @@ public record Handle(MemorySegment address) {
 	}
 
 	/**
+	 * Helper.
+	 * Unmarshals an array of the given length from this handle.
+	 * @param <T> Element type
+	 * @param length		Array length
+	 * @param mapper		Element mapper
+	 * @return Array as a list
+	 */
+	public <T> List<T> array(int length, Function<MemorySegment, T> mapper) {
+		final MemorySegment array = address.reinterpret(ValueLayout.ADDRESS.byteSize() * length);
+
+		return IntStream
+				.range(0, length)
+				.mapToObj(n -> array.getAtIndex(ValueLayout.ADDRESS, n))
+				.map(mapper)
+				.toList();
+	}
+
+	/**
 	 * Native transformer for a handle.
 	 */
-	public static class HandleTransformer implements Transformer<Handle, MemorySegment> {
+	public static class HandleTransformer extends AbstractReferenceTransformer<Handle> {
 		@Override
-		public MemorySegment marshal(Handle arg, SegmentAllocator allocator) {
-			return arg.address;
+		protected MemorySegment marshalNonNull(Handle handle, SegmentAllocator allocator) {
+			return handle.address();
 		}
 
 		@Override

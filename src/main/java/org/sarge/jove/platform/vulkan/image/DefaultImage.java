@@ -9,7 +9,7 @@ import org.sarge.jove.foreign.Pointer;
 import org.sarge.jove.platform.vulkan.*;
 import org.sarge.jove.platform.vulkan.core.*;
 import org.sarge.jove.platform.vulkan.memory.*;
-import org.sarge.jove.util.EnumMask;
+import org.sarge.jove.util.BitField;
 import org.sarge.jove.util.IntEnum.ReverseMapping;
 
 /**
@@ -47,7 +47,7 @@ public class DefaultImage extends VulkanObject implements Image {
 
 	@Override
 	protected Destructor<DefaultImage> destructor() {
-		final Library library = this.device().library();
+		final ImageLibrary library = this.device().library();
 		return library::vkDestroyImage;
 	}
 
@@ -62,7 +62,7 @@ public class DefaultImage extends VulkanObject implements Image {
 	 * Builder for a default image.
 	 */
 	public static class Builder {
-		private static final ReverseMapping<VkSampleCountFlags> SAMPLES = ReverseMapping.mapping(VkSampleCountFlags.class);
+		private static final ReverseMapping<VkSampleCountFlags> SAMPLES = new ReverseMapping<>(VkSampleCountFlags.class);
 
 		private Descriptor descriptor;
 		private MemoryProperties<VkImageUsageFlags> properties;
@@ -163,22 +163,22 @@ public class DefaultImage extends VulkanObject implements Image {
 			// Populate image structure
 			final var info = new VkImageCreateInfo();
 			info.sType = VkStructureType.IMAGE_CREATE_INFO;
-			info.flags = new EnumMask<>(flags);
+			info.flags = new BitField<>(flags);
 			info.imageType = descriptor.type();
 			info.format = descriptor.format();
 			info.extent = descriptor.extents().toExtent();
 			info.mipLevels = descriptor.levelCount();
 			info.arrayLayers = descriptor.layerCount();
-			info.samples = new EnumMask<>(samples);
+			info.samples = new BitField<>(samples);
 			info.tiling = tiling;
 			info.initialLayout = layout;
-			info.usage = new EnumMask<>(properties.usage());
+			info.usage = new BitField<>(properties.usage());
 			info.sharingMode = properties.mode();
 			// TODO - queueFamilyIndexCount, pQueueFamilyIndices
 
 			// Allocate image
 			final LogicalDevice device = allocator.device();
-			final Library library = device.library();
+			final ImageLibrary library = device.library();
 			final Pointer pointer = new Pointer();
 			library.vkCreateImage(device, info, null, pointer);
 

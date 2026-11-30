@@ -7,7 +7,7 @@ import java.util.function.Function;
 
 import org.junit.jupiter.api.*;
 import org.sarge.jove.platform.vulkan.*;
-import org.sarge.jove.util.EnumMask;
+import org.sarge.jove.util.BitField;
 
 class FormatFilterTest {
 	private Function<VkFormat, VkFormatProperties> provider;
@@ -22,21 +22,21 @@ class FormatFilterTest {
 	@Test
 	void optimal() {
 		final var filter = new FormatFilter(provider, true, Set.of(VkFormatFeatureFlags.DEPTH_STENCIL_ATTACHMENT));
-		properties.optimalTilingFeatures = new EnumMask<>(VkFormatFeatureFlags.DEPTH_STENCIL_ATTACHMENT);
+		properties.optimalTilingFeatures = new BitField<>(VkFormatFeatureFlags.DEPTH_STENCIL_ATTACHMENT);
 		assertEquals(true, filter.test(VkFormat.UNDEFINED));
 	}
 
 	@Test
 	void linear() {
 		final var filter = new FormatFilter(provider, false, Set.of(VkFormatFeatureFlags.DEPTH_STENCIL_ATTACHMENT));
-		properties.linearTilingFeatures = new EnumMask<>(VkFormatFeatureFlags.DEPTH_STENCIL_ATTACHMENT);
+		properties.linearTilingFeatures = new BitField<>(VkFormatFeatureFlags.DEPTH_STENCIL_ATTACHMENT);
 		assertEquals(true, filter.test(VkFormat.UNDEFINED));
 	}
 
 	@Test
 	void none() {
 		final var filter = new FormatFilter(provider, false, Set.of(VkFormatFeatureFlags.DEPTH_STENCIL_ATTACHMENT));
-		properties.linearTilingFeatures = new EnumMask<>();
+		properties.linearTilingFeatures = new BitField<>();
 		assertEquals(false, filter.test(VkFormat.UNDEFINED));
 	}
 }

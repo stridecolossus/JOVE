@@ -13,6 +13,24 @@ class DefaultRegistryTest {
 	}
 
 	@Test
+	void primitives() {
+		final Class<?>[] primitives = {
+				byte.class,
+				char.class,
+				boolean.class,
+				short.class,
+				int.class,
+				long.class,
+				float.class,
+				double.class
+		};
+
+		for(Class<?> type : primitives) {
+			registry.transformer(type);
+		}
+	}
+
+	@Test
 	void string() {
 		registry.transformer(String.class);
 	}
@@ -31,7 +49,7 @@ class DefaultRegistryTest {
 	@Test
 	void enumerations() {
 		registry.transformer(MockEnum.class);
-		registry.transformer(EnumMask.class);
+		registry.transformer(BitField.class);
 	}
 
 	@Test

@@ -4,7 +4,7 @@ import static java.util.Objects.requireNonNull;
 import static org.sarge.jove.util.Validation.requireOneOrMore;
 
 import org.sarge.jove.platform.vulkan.*;
-import org.sarge.jove.util.EnumMask;
+import org.sarge.jove.util.BitField;
 
 /**
  * Builder for the rasterizer pipeline stage.
@@ -64,7 +64,7 @@ public class RasterizerStage {
 	 * @param cullMode Face culling mode
 	 */
 	public RasterizerStage cull(VkCullModeFlags cullMode) {
-		info.cullMode = new EnumMask<>(cullMode);
+		info.cullMode = new BitField<>(cullMode);
 		return this;
 	}
 

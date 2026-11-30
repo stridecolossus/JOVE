@@ -6,7 +6,7 @@ import java.lang.foreign.*;
 
 import org.sarge.jove.foreign.NativeStructure;
 import org.sarge.jove.common.Handle;
-import org.sarge.jove.util.EnumMask;
+import org.sarge.jove.util.BitField;
 import org.sarge.jove.platform.vulkan.*;
 
 /**
@@ -19,7 +19,7 @@ public class VkQueryPoolCreateInfo implements NativeStructure {
 	public int flags;
 	public VkQueryType queryType;
 	public int queryCount;
-	public EnumMask<VkQueryPipelineStatisticFlags> pipelineStatistics;
+	public BitField<VkQueryPipelineStatisticFlags> pipelineStatistics;
 
 	@Override
 	public GroupLayout layout() {

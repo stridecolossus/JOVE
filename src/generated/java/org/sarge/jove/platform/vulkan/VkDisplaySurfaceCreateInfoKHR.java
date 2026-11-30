@@ -6,7 +6,7 @@ import java.lang.foreign.*;
 
 import org.sarge.jove.foreign.NativeStructure;
 import org.sarge.jove.common.Handle;
-import org.sarge.jove.util.EnumMask;
+import org.sarge.jove.util.BitField;
 import org.sarge.jove.platform.vulkan.*;
 
 /**
@@ -20,9 +20,9 @@ public class VkDisplaySurfaceCreateInfoKHR implements NativeStructure {
 	public Handle displayMode;
 	public int planeIndex;
 	public int planeStackIndex;
-	public EnumMask<VkSurfaceTransformFlagsKHR> transform;
+	public BitField<VkSurfaceTransformFlagsKHR> transform;
 	public float globalAlpha;
-	public EnumMask<VkDisplayPlaneAlphaFlagsKHR> alphaMode;
+	public BitField<VkDisplayPlaneAlphaFlagsKHR> alphaMode;
 	public VkExtent2D imageExtent;
 
 	@Override

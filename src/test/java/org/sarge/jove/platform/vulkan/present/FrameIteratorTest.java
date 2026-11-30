@@ -10,7 +10,7 @@ class FrameIteratorTest {
 
 	@BeforeEach
 	void before() {
-		iterator = new FrameIterator(new MockLogicalDevice(), 2) {
+		iterator = new FrameIterator(new MockLogicalDevice(null), 2) {
 			@Override
 			protected FrameState create(int index, LogicalDevice device) {
 				return new FrameState(index, new MockVulkanSemaphore(), new MockVulkanSemaphore(), new MockFence());

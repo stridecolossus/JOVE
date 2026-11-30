@@ -28,7 +28,7 @@ public class PhysicalDevice implements NativeObject {
 	 * @param families		Queue families
 	 * @param library		Device library
 	 */
-	PhysicalDevice(Handle handle, List<Family> families, Library library) {
+	PhysicalDevice(Handle handle, Collection<Family> families, Library library) {
 		this.handle = requireNonNull(handle);
 		this.families = List.copyOf(families);
 		this.library = requireNonNull(library);
@@ -42,7 +42,7 @@ public class PhysicalDevice implements NativeObject {
 	/**
 	 * @return Queue families for this device
 	 */
-	public List<Family> families() {
+	public Collection<Family> families() {
 		return families;
 	}
 
@@ -101,23 +101,21 @@ public class PhysicalDevice implements NativeObject {
 	 * @return Format properties
 	 */
 	public VkFormatProperties properties(VkFormat format) {
-		final var props = new VkFormatProperties();
-		library.vkGetPhysicalDeviceFormatProperties(this, format, props);
-		return props;
+		final var properties = new VkFormatProperties();
+		library.vkGetPhysicalDeviceFormatProperties(this, format, properties);
+		return properties;
 	}
 
 	/**
 	 * Enumerates the available physical devices.
-	 * @param instance Vulkan instance
+	 * @param library		Physical device API
+	 * @param instance		Vulkan instance
 	 * @return Physical devices
 	 */
-	public static Stream<PhysicalDevice> enumerate(Instance instance) {
-		// Get device library
-		final Library library = (Library) instance.library();
-
-		// Builder for each device
-		final var builder = new Object() {
-			private final ReverseMapping<VkQueueFlags> mapping = ReverseMapping.mapping(VkQueueFlags.class);
+	public static Stream<PhysicalDevice> enumerate(Library library, Instance instance) {
+		// Init device mapper
+		final var mapper = new Object() {
+			private final ReverseMapping<VkQueueFlags> mapping = new ReverseMapping<>(VkQueueFlags.class);
 
 			/**
 			 * @param device Device handle
@@ -154,7 +152,7 @@ public class PhysicalDevice implements NativeObject {
 		// Enumerate devices
 		final VulkanFunction<Handle[]> enumerate = (count, devices) -> library.vkEnumeratePhysicalDevices(instance, count, devices);
 		final Handle[] devices = VulkanFunction.invoke(enumerate, Handle[]::new);
-		return Arrays.stream(devices).map(builder::device);
+		return Arrays.stream(devices).map(mapper::device);
 	}
 
 	/**
@@ -255,7 +253,7 @@ public class PhysicalDevice implements NativeObject {
 		 * @param device		Physical device handle
 		 * @param layer			Layer name or {@code null} for extensions provided by the Vulkan implementation
 		 * @param count			Number of extensions
-		 * @param extensions	Returned extensions (pointer-to-array)
+		 * @param extensions	Returned extensions
 		 * @return Result
 		 * @see Instance.Library#vkEnumerateInstanceExtensionProperties(String, IntegerReference, VkExtensionProperties[])
 		 */
@@ -265,7 +263,7 @@ public class PhysicalDevice implements NativeObject {
 		 * Enumerates device-specific validation layers.
 		 * @param device		Physical device handle
 		 * @param count			Number of layers
-		 * @param extensions	Returned layers (pointer-to-array)
+		 * @param extensions	Returned layers
 		 * @return Result
 		 * @deprecated Since 1.0.13 device-only layers are deprecated and this method <b>must</b> return the layers for the Vulkan implementation
 		 * @see Instance.Library#vkEnumerateInstanceLayerProperties(IntegerReference, VkLayerProperties[])
@@ -277,8 +275,8 @@ public class PhysicalDevice implements NativeObject {
 		 * Retrieves supported properties of the given format.
 		 * @param device		Physical device handle
 		 * @param format		Format
-		 * @param props			Returned format properties
+		 * @param properties	Returned format properties
 		 */
-		void vkGetPhysicalDeviceFormatProperties(PhysicalDevice device, VkFormat format, @Updated VkFormatProperties props);
+		void vkGetPhysicalDeviceFormatProperties(PhysicalDevice device, VkFormat format, @Updated VkFormatProperties properties);
 	}
 }
