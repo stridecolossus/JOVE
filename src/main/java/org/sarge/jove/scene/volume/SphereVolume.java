@@ -19,7 +19,7 @@ public record SphereVolume(Point centre, float radius) implements Volume {
 	 * @return Sphere volume
 	 */
 	public static SphereVolume of(Bounds bounds) {
-		return new SphereVolume(bounds.centre(), bounds.largest() / 2);
+		return new SphereVolume(bounds.centre(), bounds.largest() / 2f);
 	}
 
 	/**
@@ -95,6 +95,8 @@ public record SphereVolume(Point centre, float radius) implements Volume {
 		final float nearest = ray.direction().dot(vec);
 		final float distance = vec.magnitude();
 		final float radiusSquared = radius * radius;
+
+		// TODO - how is this lazy? just returns builder.intersections()
 
 		// Init intersection helper
 		final var builder = new Object() {

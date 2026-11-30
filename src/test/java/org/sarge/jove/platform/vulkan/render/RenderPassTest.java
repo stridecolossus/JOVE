@@ -16,7 +16,7 @@ import org.sarge.jove.util.BitField;
 
 class RenderPassTest {
 
-	static class MockRenderPassLibrary implements RenderPass.Library {
+	static class MockRenderPassLibrary implements RenderPass.RenderPassLibrary {
 		@Override
 		public VkResult vkCreateRenderPass(LogicalDevice device, VkRenderPassCreateInfo pCreateInfo, Handle pAllocator, Pointer pRenderPass) {
 			assertEquals(new BitField<>(), pCreateInfo.flags);

@@ -18,7 +18,7 @@ public class VulkanSemaphore extends VulkanObject {
 
 	@Override
 	protected Destructor<VulkanSemaphore> destructor() {
-		final Library library = this.device().library();
+		final VulkanSemaphoreLibrary library = this.device().library();
 		return library::vkDestroySemaphore;
 	}
 
@@ -32,7 +32,7 @@ public class VulkanSemaphore extends VulkanObject {
 		info.sType = VkStructureType.SEMAPHORE_CREATE_INFO;
 		info.flags = 0;
 
-		final Library library = device.library();
+		final VulkanSemaphoreLibrary library = device.library();
 		final var pointer = new Pointer();
 		library.vkCreateSemaphore(device, info, null, pointer);
 
@@ -43,7 +43,7 @@ public class VulkanSemaphore extends VulkanObject {
 	 * Vulkan semaphore API.
 	 */
 	public // TODO
-	interface Library {
+	interface VulkanSemaphoreLibrary {
 		/**
 		 * Creates a semaphore.
 		 * @param device			Logical device

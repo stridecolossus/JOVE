@@ -16,7 +16,7 @@ import org.sarge.jove.util.BitField;
  */
 public class RenderPass extends VulkanObject {
 	private final List<Attachment> attachments;
-	private final Library library;
+	private final RenderPassLibrary library;
 
 	/**
 	 * Constructor.
@@ -111,7 +111,7 @@ public class RenderPass extends VulkanObject {
 			final VkRenderPassCreateInfo info = descriptor(attachments);
 
 			// Allocate render pass
-			final Library library = device.library();
+			final RenderPassLibrary library = device.library();
 			final Pointer pointer = new Pointer();
 			library.vkCreateRenderPass(device, info, null, pointer);
 
@@ -165,7 +165,7 @@ public class RenderPass extends VulkanObject {
 	/**
 	 * Render pass API.
 	 */
-	interface Library {
+	interface RenderPassLibrary {
 		/**
 		 * Creates a render pass.
 		 * @param device			Logical device

@@ -17,7 +17,7 @@ class PhysicalDeviceTest {
 	/**
 	 * Device library.
 	 */
-	static class MockPhysicalDeviceLibrary implements PhysicalDevice.Library {
+	static class MockPhysicalDeviceLibrary implements PhysicalDevice.PhysicalDeviceLibrary {
 		@Override
 		public VkResult vkEnumeratePhysicalDevices(Instance instance, IntegerReference pPhysicalDeviceCount, Handle[] devices) {
 			if(devices == null) {
@@ -75,7 +75,7 @@ class PhysicalDeviceTest {
 	}
 
 	private PhysicalDevice device;
-	private PhysicalDevice.Library library;
+	private PhysicalDevice.PhysicalDeviceLibrary library;
 	private Family family;
 
 	@BeforeEach

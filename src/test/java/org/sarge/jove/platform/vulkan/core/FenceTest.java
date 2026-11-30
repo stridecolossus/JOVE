@@ -11,7 +11,7 @@ import org.sarge.jove.util.BitField;
 
 class FenceTest {
 
-	static class MockFenceLibrary implements Fence.Library {
+	static class MockFenceLibrary implements Fence.FenceLibrary {
 		public VkResult status = VK_SUCCESS;
 
 		@Override

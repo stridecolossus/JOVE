@@ -53,7 +53,7 @@ public class BufferCopyCommand implements Command {
 
 	@Override
 	public void execute(Command.Buffer buffer) {
-		final VulkanBuffer.Library library = source.device().library();
+		final VulkanBuffer.VulkanBufferLibrary library = source.device().library();
 		library.vkCmdCopyBuffer(buffer, source, destination, regions.length, regions);
 	}
 

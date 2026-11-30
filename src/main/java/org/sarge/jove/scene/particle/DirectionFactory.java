@@ -20,7 +20,7 @@ public interface DirectionFactory {
 	 * @param dir Movement direction
 	 * @return Literal direction factory
 	 */
-	static DirectionFactory of(Normal dir) {
+	static DirectionFactory of(Normal dir) {		// TODO - vector not normal?
 		return () -> dir;
 	}
 

@@ -66,7 +66,7 @@ public record WorkQueue(Handle handle, Family family) implements NativeObject {
 
 		// Submit work
 		final Command.Pool pool = work.getFirst().pool();
-		final Command.Library library = pool.device().library();
+		final Command.CommandLibrary library = pool.device().library();
 		library.vkQueueSubmit(pool.queue(), submissions.length, submissions, fence);
 	}
 

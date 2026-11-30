@@ -20,7 +20,7 @@ import org.sarge.jove.util.IntEnum.ReverseMapping;
 public class PhysicalDevice implements NativeObject {
 	private final Handle handle;
 	private final List<Family> families;
-	private final Library library;
+	private final PhysicalDeviceLibrary library;
 
 	/**
 	 * Constructor.
@@ -28,7 +28,7 @@ public class PhysicalDevice implements NativeObject {
 	 * @param families		Queue families
 	 * @param library		Device library
 	 */
-	PhysicalDevice(Handle handle, Collection<Family> families, Library library) {
+	PhysicalDevice(Handle handle, Collection<Family> families, PhysicalDeviceLibrary library) {
 		this.handle = requireNonNull(handle);
 		this.families = List.copyOf(families);
 		this.library = requireNonNull(library);
@@ -87,7 +87,7 @@ public class PhysicalDevice implements NativeObject {
 	/**
 	 * @return Validation layers supported by this device
 	 * @deprecated Since 1.0.13 device-only layers are deprecated
-	 * @see Library#vkEnumerateDeviceLayerProperties(PhysicalDevice, IntegerReference, VkLayerProperties[])
+	 * @see PhysicalDeviceLibrary#vkEnumerateDeviceLayerProperties(PhysicalDevice, IntegerReference, VkLayerProperties[])
 	 */
 	@Deprecated
 	public VkLayerProperties[] layers() {
@@ -112,7 +112,7 @@ public class PhysicalDevice implements NativeObject {
 	 * @param instance		Vulkan instance
 	 * @return Physical devices
 	 */
-	public static Stream<PhysicalDevice> enumerate(Library library, Instance instance) {
+	public static Stream<PhysicalDevice> enumerate(PhysicalDeviceLibrary library, Instance instance) {
 		// Init device mapper
 		final var mapper = new Object() {
 			private final ReverseMapping<VkQueueFlags> mapping = new ReverseMapping<>(VkQueueFlags.class);
@@ -209,7 +209,7 @@ public class PhysicalDevice implements NativeObject {
 	/**
 	 * Physical device API.
 	 */
-	interface Library {
+	interface PhysicalDeviceLibrary {
 		/**
 		 * Enumerates the physical devices on this platform.
 		 * @param instance					Vulkan instance
@@ -255,7 +255,7 @@ public class PhysicalDevice implements NativeObject {
 		 * @param count			Number of extensions
 		 * @param extensions	Returned extensions
 		 * @return Result
-		 * @see Instance.Library#vkEnumerateInstanceExtensionProperties(String, IntegerReference, VkExtensionProperties[])
+		 * @see Instance.InstanceLibrary#vkEnumerateInstanceExtensionProperties(String, IntegerReference, VkExtensionProperties[])
 		 */
 		VkResult vkEnumerateDeviceExtensionProperties(PhysicalDevice device, String layer, IntegerReference count, @Updated VkExtensionProperties[] extensions);
 
@@ -266,7 +266,7 @@ public class PhysicalDevice implements NativeObject {
 		 * @param extensions	Returned layers
 		 * @return Result
 		 * @deprecated Since 1.0.13 device-only layers are deprecated and this method <b>must</b> return the layers for the Vulkan implementation
-		 * @see Instance.Library#vkEnumerateInstanceLayerProperties(IntegerReference, VkLayerProperties[])
+		 * @see Instance.InstanceLibrary#vkEnumerateInstanceLayerProperties(IntegerReference, VkLayerProperties[])
 		 */
 		@Deprecated
 		VkResult vkEnumerateDeviceLayerProperties(PhysicalDevice device, IntegerReference count, @Updated VkLayerProperties[] layers);

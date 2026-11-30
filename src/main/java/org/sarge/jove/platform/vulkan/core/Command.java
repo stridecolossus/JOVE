@@ -264,7 +264,7 @@ public interface Command {
 			info.queueFamilyIndex = queue.family().index();
 
 			// Create pool
-			final Library library = device.library();
+			final CommandLibrary library = device.library();
 			final Pointer pointer = new Pointer();
 			library.vkCreateCommandPool(device, info, null, pointer);
 
@@ -273,7 +273,7 @@ public interface Command {
 		}
 
 		private final WorkQueue queue;
-		private final Library library;
+		private final CommandLibrary library;
 		private final List<Buffer> buffers = new ArrayList<>();
 
 		/**
@@ -389,7 +389,7 @@ public interface Command {
 	/**
 	 * Command pool and buffer API.
 	 */
-	interface Library {
+	interface CommandLibrary {
 		/**
 		 * Creates a command pool.
 		 * @param device			Logical device

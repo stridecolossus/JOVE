@@ -30,7 +30,7 @@ public class PipelineCache extends VulkanObject {
 		// TODO - info.flags = VK_PIPELINE_CACHE_CREATE_EXTERNALLY_SYNCHRONIZED_BIT_EXT
 
 		// Create cache
-		final Library library = device.library();
+		final PipelineCacheLibrary library = device.library();
 		final Pointer pointer = new Pointer();
 		library.vkCreatePipelineCache(device, info, null, pointer);
 
@@ -49,7 +49,7 @@ public class PipelineCache extends VulkanObject {
 
 	@Override
 	protected Destructor<PipelineCache> destructor() {
-		final Library library = this.device().library();
+		final PipelineCacheLibrary library = this.device().library();
 		return library::vkDestroyPipelineCache;
 	}
 
@@ -59,7 +59,7 @@ public class PipelineCache extends VulkanObject {
 	 */
 	public byte[] data() {
 		final LogicalDevice device = this.device();
-		final Library library = this.device().library();
+		final PipelineCacheLibrary library = this.device().library();
 		final VulkanFunction<byte[]> cache = (count, data) -> library.vkGetPipelineCacheData(device, this, count, data);
 		return VulkanFunction.invoke(cache, byte[]::new);
 	}
@@ -71,7 +71,7 @@ public class PipelineCache extends VulkanObject {
 	public void merge(Collection<PipelineCache> caches) {
 		final var array = caches.toArray(PipelineCache[]::new);
 		final LogicalDevice device = this.device();
-		final Library library = this.device().library();
+		final PipelineCacheLibrary library = this.device().library();
 		library.vkMergePipelineCaches(device, this, array.length, array);
 	}
 
@@ -132,7 +132,7 @@ public class PipelineCache extends VulkanObject {
 	/**
 	 * Pipeline cache API.
 	 */
-	interface Library {
+	interface PipelineCacheLibrary {
 		/**
 		 * Creates a pipeline cache.
 		 * @param device			Logical device

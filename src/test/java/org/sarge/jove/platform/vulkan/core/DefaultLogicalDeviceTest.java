@@ -14,7 +14,7 @@ import org.sarge.jove.platform.vulkan.core.WorkQueue.Family;
 import org.sarge.jove.util.BitField;
 
 class DefaultLogicalDeviceTest {
-	static class MockLogicalDeviceLibrary implements DefaultLogicalDevice.Library {
+	static class MockLogicalDeviceLibrary implements DefaultLogicalDevice.LogicalDeviceLibrary {
 		public boolean destroyed;
 		public boolean deviceWaitIdle;
 		public boolean queueWaitIdle;

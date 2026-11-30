@@ -66,7 +66,7 @@ public record IndexBuffer(VkIndexType type, VulkanBuffer buffer) {
 	 */
 	public Command bind(long offset) {
 		buffer.checkOffset(offset);
-		final VulkanBuffer.Library library = buffer.device().library();
+		final VulkanBuffer.VulkanBufferLibrary library = buffer.device().library();
 		return commandBuffer -> library.vkCmdBindIndexBuffer(commandBuffer, buffer, offset, type);
 	}
 

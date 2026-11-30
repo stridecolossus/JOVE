@@ -3,7 +3,7 @@ package org.sarge.jove.platform.vulkan.core;
 import java.util.*;
 
 import org.sarge.jove.platform.vulkan.VkBufferUsageFlags;
-import org.sarge.jove.platform.vulkan.core.VulkanBuffer.Library;
+import org.sarge.jove.platform.vulkan.core.VulkanBuffer.VulkanBufferLibrary;
 
 /**
  * A <i>vertex buffer</i> binds vertex data to the pipeline.
@@ -36,7 +36,7 @@ public record VertexBuffer(VulkanBuffer buffer) {
 	 * @return Bind command
 	 */
 	public static Command bind(int start, List<VertexBuffer> buffers) {
-		final Library library = buffers
+		final VulkanBufferLibrary library = buffers
 				.getFirst()
 				.buffer()
 				.device()

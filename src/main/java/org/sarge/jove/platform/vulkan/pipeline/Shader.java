@@ -29,7 +29,7 @@ public class Shader extends VulkanObject {
 		info.pCode = code;
 
 		// Allocate shader
-		final Library library = device.library();
+		final ShaderLibrary library = device.library();
 		final Pointer pointer = new Pointer();
 		library.vkCreateShaderModule(device, info, null, pointer);
 
@@ -48,7 +48,7 @@ public class Shader extends VulkanObject {
 
 	@Override
 	protected Destructor<Shader> destructor() {
-		final Library library = this.device().library();
+		final ShaderLibrary library = this.device().library();
 		return library::vkDestroyShaderModule;
 	}
 
@@ -81,7 +81,7 @@ public class Shader extends VulkanObject {
 	/**
 	 * Shader module API.
 	 */
-	interface Library {
+	interface ShaderLibrary {
 		/**
 		 * Creates a shader.
 		 * @param device			Logical device

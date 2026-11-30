@@ -21,7 +21,7 @@ public record EmptyVolume() implements Volume {
 	}
 
 	@Override
-	public boolean intersects(Volume vol) {
+	public boolean intersects(Volume volume) {
 		return false;
 	}
 

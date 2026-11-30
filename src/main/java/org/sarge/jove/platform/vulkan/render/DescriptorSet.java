@@ -281,7 +281,7 @@ public class DescriptorSet implements NativeObject {
 		}
 
 		// Apply updates
-		final Library library = device.library();
+		final DescriptorSetLibrary library = device.library();
 		library.vkUpdateDescriptorSets(device, updates.length, updates, 0, null);
 
 		// Mark as done
@@ -325,7 +325,7 @@ public class DescriptorSet implements NativeObject {
 	 * @return New bind command
 	 */
 	public static Command bind(PipelineLayout layout, List<DescriptorSet> sets) {
-		final Library library = layout.device().library();
+		final DescriptorSetLibrary library = layout.device().library();
 
 		return buffer -> library.vkCmdBindDescriptorSets(
 				buffer,
@@ -378,7 +378,7 @@ public class DescriptorSet implements NativeObject {
 			info.pBindings = bindings.stream().map(Binding::populate).toArray(VkDescriptorSetLayoutBinding[]::new);
 
 			// Allocate layout
-			final Library library = device.library();
+			final DescriptorSetLibrary library = device.library();
 			final Pointer pointer = new Pointer();
 			library.vkCreateDescriptorSetLayout(device, info, null, pointer);
 
@@ -416,7 +416,7 @@ public class DescriptorSet implements NativeObject {
 
 		@Override
 		protected Destructor<Layout> destructor() {
-			final Library library = this.device().library();
+			final DescriptorSetLibrary library = this.device().library();
 			return library::vkDestroyDescriptorSetLayout;
 		}
 	}
@@ -426,7 +426,7 @@ public class DescriptorSet implements NativeObject {
 	 */
 	public static class Pool extends VulkanObject {
 		private final int max;
-		private final Library library;
+		private final DescriptorSetLibrary library;
 
 		/**
 		 * Constructor.
@@ -435,7 +435,7 @@ public class DescriptorSet implements NativeObject {
 		 * @param max			Maximum number of descriptor sets that can be allocated from this pool
 		 * @param library		Descriptor set library
 		 */
-		Pool(Handle handle, LogicalDevice device, int max, Library library) {
+		Pool(Handle handle, LogicalDevice device, int max, DescriptorSetLibrary library) {
 			super(handle, device);
 			this.max = requireOneOrMore(max);
 			this.library = requireNonNull(library);
@@ -467,7 +467,7 @@ public class DescriptorSet implements NativeObject {
 
 			// Allocate descriptors sets
 			final LogicalDevice device = this.device();
-			final Library library = device.library();
+			final DescriptorSetLibrary library = device.library();
 			final Handle[] handles = new Handle[count];
 			library.vkAllocateDescriptorSets(device, info, handles);
 
@@ -562,7 +562,7 @@ public class DescriptorSet implements NativeObject {
 				final VkDescriptorPoolCreateInfo info = build(limit);
 
 				// Allocate pool
-				final Library library = device.library();
+				final DescriptorSetLibrary library = device.library();
 				final Pointer pointer = new Pointer();
 				library.vkCreateDescriptorPool(device, info, null, pointer);
 
@@ -630,7 +630,7 @@ public class DescriptorSet implements NativeObject {
 	 * Descriptor set API.
 	 */
 	public // TODO - only for pipeline layout test?
-	interface Library {
+	interface DescriptorSetLibrary {
 		/**
 		 * Creates a descriptor set layout.
 		 * @param device				Logical device

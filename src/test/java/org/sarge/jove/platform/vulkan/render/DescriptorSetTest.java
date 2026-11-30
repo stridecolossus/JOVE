@@ -18,7 +18,7 @@ import org.sarge.jove.util.BitField;
 public // TODO
 class DescriptorSetTest {
 
-	public static class MockDescriptorSetLibrary implements DescriptorSet.Library {
+	public static class MockDescriptorSetLibrary implements DescriptorSet.DescriptorSetLibrary {
 		@Override
 		public VkResult vkCreateDescriptorSetLayout(LogicalDevice device, VkDescriptorSetLayoutCreateInfo pCreateInfo, Handle pAllocator, Pointer pSetLayout) {
 			assertEquals(VkStructureType.DESCRIPTOR_SET_LAYOUT_CREATE_INFO, pCreateInfo.sType);

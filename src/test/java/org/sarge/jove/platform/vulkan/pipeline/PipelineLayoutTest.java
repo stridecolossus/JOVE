@@ -19,7 +19,7 @@ import org.sarge.jove.util.BitField;
 
 class PipelineLayoutTest {
 
-	static class MockPipelineLayoutLibrary implements PipelineLayout.Library {
+	static class MockPipelineLayoutLibrary implements PipelineLayout.PipelineLayoutLibrary {
 		@Override
 		public VkResult vkCreatePipelineLayout(LogicalDevice device, VkPipelineLayoutCreateInfo pCreateInfo, Handle pAllocator, Pointer pPipelineLayout) {
 			assertEquals(VkStructureType.PIPELINE_LAYOUT_CREATE_INFO, pCreateInfo.sType);

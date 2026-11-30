@@ -60,20 +60,20 @@ public class Pipeline extends VulkanObject {
 	 * @return New bind pipeline command
 	 */
 	public Command bind() {
-		final Library library = this.device().library();
+		final PipelineLibrary library = this.device().library();
 		return buffer -> library.vkCmdBindPipeline(buffer, type, Pipeline.this);
 	}
 
 	@Override
 	protected Destructor<Pipeline> destructor() {
-		final Library library = this.device().library();
+		final PipelineLibrary library = this.device().library();
 		return library::vkDestroyPipeline;
 	}
 
 	/**
 	 * Pipeline API.
 	 */
-	interface Library {
+	interface PipelineLibrary {
 		/**
 		 * Creates an array of graphics pipelines.
 		 * @param device			Logical device

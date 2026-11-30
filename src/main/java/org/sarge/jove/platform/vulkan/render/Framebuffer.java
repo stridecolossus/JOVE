@@ -18,7 +18,7 @@ import org.sarge.jove.util.BitField;
  * @author Sarge
  */
 public class Framebuffer extends VulkanObject {
-	private final Library library;
+	private final FramebufferLibrary library;
 	private final RenderPass pass;
 	private final VkRect2D extents;
 
@@ -187,7 +187,7 @@ public class Framebuffer extends VulkanObject {
 
 			// Allocate frame buffer
 			final LogicalDevice device = pass.device();
-			final Library library = device.library();
+			final FramebufferLibrary library = device.library();
 			final Pointer pointer = new Pointer();
 			library.vkCreateFramebuffer(device, info, null, pointer);
 
@@ -207,7 +207,7 @@ public class Framebuffer extends VulkanObject {
 	/**
 	 * Frame buffer API.
 	 */
-	interface Library {
+	interface FramebufferLibrary {
 		/**
 		 * Creates a frame buffer.
 		 * @param device			Logical device

@@ -12,7 +12,7 @@ import org.sarge.jove.util.BitField;
 
 class FramebufferTest {
 
-	static class MockFramebufferLibrary implements Framebuffer.Library {
+	static class MockFramebufferLibrary implements Framebuffer.FramebufferLibrary {
 		@Override
 		public VkResult vkCreateFramebuffer(LogicalDevice device, VkFramebufferCreateInfo pCreateInfo, Handle pAllocator, Pointer pFramebuffer) {
 			assertEquals(VkStructureType.FRAMEBUFFER_CREATE_INFO, pCreateInfo.sType);

@@ -22,7 +22,7 @@ public class DefaultLogicalDevice extends AbstractNativeObject implements Logica
 	private final Map<Family, List<WorkQueue>> queues;
 	private final DeviceFeatures features;
 	private final DeviceLimits limits;
-	private final Library library;
+	private final LogicalDeviceLibrary library;
 
 	/**
 	 * Constructor.
@@ -32,7 +32,7 @@ public class DefaultLogicalDevice extends AbstractNativeObject implements Logica
 	 * @param limits		Device limits
 	 * @param library		Device library
 	 */
-	DefaultLogicalDevice(Handle handle, Map<Family, List<WorkQueue>> queues, DeviceFeatures features, DeviceLimits limits, Library library) {
+	DefaultLogicalDevice(Handle handle, Map<Family, List<WorkQueue>> queues, DeviceFeatures features, DeviceLimits limits, LogicalDeviceLibrary library) {
 		super(handle);
 		this.queues = Map.copyOf(queues);
 		this.features = requireNonNull(features);
@@ -175,7 +175,7 @@ public class DefaultLogicalDevice extends AbstractNativeObject implements Logica
 			/**
 			 * Helper to retrieve the work queues for this device.
 			 */
-			private record Helper(Handle device, Library library) {
+			private record Helper(Handle device, LogicalDeviceLibrary library) {
 				/**
 				 * Retrieves the work queues for the given device.
 				 * @param queues Required queues
@@ -306,7 +306,7 @@ public class DefaultLogicalDevice extends AbstractNativeObject implements Logica
 		 * @param library Device library
 		 * @return New logical device
 		 */
-		public DefaultLogicalDevice build(Library library) {
+		public DefaultLogicalDevice build(LogicalDeviceLibrary library) {
 			// Create device
 			final VkDeviceCreateInfo info = populate();
 			final var pointer = new Pointer();
@@ -353,7 +353,7 @@ public class DefaultLogicalDevice extends AbstractNativeObject implements Logica
 	/**
 	 * Logical device API.
 	 */
-	interface Library {
+	interface LogicalDeviceLibrary {
 		/**
 		 * Creates a logical device.
 		 * @param physicalDevice		Physical device handle

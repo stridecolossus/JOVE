@@ -15,10 +15,11 @@ import org.sarge.jove.util.MathsUtility;
  * @author Sarge
  */
 public class Particle implements Bufferable {
-	private final long created;
-	private Ray ray;
-	private Colour col = Colour.WHITE;
-	private float velocity = 1;
+	private final long created;					// TODO - easier to just have index into buffer(s) of particles and cull that way?
+												// i.e. multiple particles are always created (and destroyed) in a group at the same time
+	private Ray ray;							// TODO - simple vector?
+	private Colour col = Colour.WHITE;			// TODO - subclass
+	private float velocity = 1;					// TODO - remove
 
 	/**
 	 * Constructor.
@@ -52,6 +53,7 @@ public class Particle implements Bufferable {
 	public boolean isIdle() {
 		return velocity == 0;
 	}
+	// TODO - vector = 0
 
 	/**
 	 * Stops this particle.

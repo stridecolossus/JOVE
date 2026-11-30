@@ -32,16 +32,16 @@ public record Bounds(Point min, Point max) {
 	 * @return Centre point of this bounds
 	 */
 	public Point centre() {
-		final Vector v = Vector.between(min, max);
-		return min.add(v.multiply(MathsUtility.HALF));
+		final Vector centre = Vector.between(min, max);
+		return min.add(centre.multiply(MathsUtility.HALF));
 	}
 
 	/**
 	 * @return Largest extent of this bounds
 	 */
 	public float largest() {
-		final Vector vec = Vector.between(min, max);
-		return Math.max(vec.x, Math.max(vec.y, vec.z));
+		final Vector vector = Vector.between(min, max);
+		return Math.max(vector.x, Math.max(vector.y, vector.z));
 	}
 
 	/**

@@ -10,6 +10,7 @@ import java.util.*;
 import org.sarge.jove.common.Handle;
 import org.sarge.jove.platform.vulkan.*;
 import org.sarge.jove.platform.vulkan.core.*;
+import org.sarge.jove.platform.vulkan.pipeline.PipelineLayout.PipelineLayoutLibrary;
 import org.sarge.jove.util.BitField;
 
 /**
@@ -209,7 +210,7 @@ public class PushConstant {
 	private record UpdateCommand(Range range, PipelineLayout layout, MemorySegment data) implements Command {
 		@Override
 		public void execute(Buffer buffer) {
-			final PipelineLayout.Library library = layout.device().library();
+			final PipelineLayoutLibrary library = layout.device().library();
 			final var stages = new BitField<>(range.stages);
 			library.vkCmdPushConstants(buffer, layout, stages, range.offset, range.size, new Handle(data));
 		}

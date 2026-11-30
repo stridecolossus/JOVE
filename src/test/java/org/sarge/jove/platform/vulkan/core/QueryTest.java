@@ -13,7 +13,7 @@ import org.sarge.jove.platform.vulkan.core.Query.Pool;
 import org.sarge.jove.util.BitField;
 
 class QueryTest {
-	static class MockQueryLibrary implements Query.Library {
+	static class MockQueryLibrary implements Query.QueryLibrary {
 		@Override
 		public VkResult vkCreateQueryPool(LogicalDevice device, VkQueryPoolCreateInfo pCreateInfo, Handle pAllocator, Pointer pQueryPool) {
 			assertEquals(VkStructureType.QUERY_POOL_CREATE_INFO, pCreateInfo.sType);

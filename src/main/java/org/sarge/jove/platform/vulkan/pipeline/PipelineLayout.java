@@ -40,7 +40,7 @@ public class PipelineLayout extends VulkanObject {
 
 	@Override
 	protected Destructor<PipelineLayout> destructor() {
-		final Library library = this.device().library();
+		final PipelineLayoutLibrary library = this.device().library();
 		return library::vkDestroyPipelineLayout;
 	}
 
@@ -96,7 +96,7 @@ public class PipelineLayout extends VulkanObject {
 			}
 
 			// Allocate layout
-			final Library library = device.library();
+			final PipelineLayoutLibrary library = device.library();
 			final Pointer pointer = new Pointer();
 			library.vkCreatePipelineLayout(device, info, null, pointer);
 
@@ -108,7 +108,7 @@ public class PipelineLayout extends VulkanObject {
 	/**
 	 * Pipeline layout API.
 	 */
-	interface Library {
+	interface PipelineLayoutLibrary {
 		/**
 		 * Creates a pipeline layout.
 		 * @param device			Logical device

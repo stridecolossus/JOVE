@@ -1,4 +1,5 @@
 package org.sarge.jove.model;
+
 import java.nio.ByteBuffer;
 import java.util.*;
 

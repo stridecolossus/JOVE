@@ -11,7 +11,7 @@ import org.sarge.jove.foreign.*;
 import org.sarge.jove.platform.vulkan.*;
 
 class InstanceTest {
-	static class MockInstanceLibrary implements Instance.Library {
+	static class MockInstanceLibrary implements Instance.InstanceLibrary {
 		private Handle function;
 
 		@Override

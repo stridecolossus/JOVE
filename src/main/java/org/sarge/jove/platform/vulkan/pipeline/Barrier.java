@@ -25,7 +25,7 @@ import org.sarge.jove.util.BitField;
  * @author Sarge
  */
 public class Barrier implements Command {
-	private final Pipeline.Library library;
+	private final Pipeline.PipelineLibrary library;
 	private final BitField<VkPipelineStageFlags> source, destination;
 	private final BitField<VkDependencyFlags> flags;
 	private final VkMemoryBarrier[] memory;
@@ -40,7 +40,7 @@ public class Barrier implements Command {
 	 * @param flags			Dependency flags
 	 * @param barriers		Memory barriers indexed by type
 	 */
-	private Barrier(Pipeline.Library library, Set<VkPipelineStageFlags> source, Set<VkPipelineStageFlags> destination, Set<VkDependencyFlags> flags, BarrierHelper barriers) {
+	private Barrier(Pipeline.PipelineLibrary library, Set<VkPipelineStageFlags> source, Set<VkPipelineStageFlags> destination, Set<VkDependencyFlags> flags, BarrierHelper barriers) {
 		this.library = requireNonNull(library);
 		this.source = new BitField<>(source);
 		this.destination = new BitField<>(destination);

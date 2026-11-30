@@ -31,7 +31,7 @@ import org.sarge.jove.platform.vulkan.core.WorkQueue.Family;
 public class VulkanSurface extends AbstractNativeObject {
 	private final Window window;
 	private final Instance instance;
-	private final Library library;
+	private final VulkanSurfaceLibrary library;
 
 	/**
 	 * Constructor.
@@ -39,7 +39,7 @@ public class VulkanSurface extends AbstractNativeObject {
 	 * @param instance		Vulkan instance
 	 * @param library		Surface library
 	 */
-	public VulkanSurface(Window window, Instance instance, Library library) {
+	public VulkanSurface(Window window, Instance instance, VulkanSurfaceLibrary library) {
 		final Handle handle = window.surface(instance.handle());
 		super(handle);
 		this.window = requireNonNull(window);
@@ -146,7 +146,7 @@ public class VulkanSurface extends AbstractNativeObject {
 	 * Surface API.
 	 */
 	public // TODO
-	interface Library {
+	interface VulkanSurfaceLibrary {
 		/**
 		 * Queries whether a queue family supports presentation to the given surface.
 		 * @param device				Physical device handle

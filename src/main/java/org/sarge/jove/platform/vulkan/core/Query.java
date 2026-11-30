@@ -96,7 +96,7 @@ public interface Query {
 			info.pipelineStatistics = new BitField<>(statistics);
 
 			// Create query pool
-			final Library library = device.library();
+			final QueryLibrary library = device.library();
 			final var pointer = new Pointer();
 			library.vkCreateQueryPool(device, info, null, pointer);
 
@@ -106,7 +106,7 @@ public interface Query {
 
 		private final VkQueryType type;
 		private final int slots;
-		private final Library library;
+		private final QueryLibrary library;
 
 		/**
 		 * Constructor.
@@ -116,7 +116,7 @@ public interface Query {
 		 * @param slots			Number of slots
 		 * @param library		Query pool API
 		 */
-		Pool(Handle handle, LogicalDevice device, VkQueryType type, int slots, Library library) {
+		Pool(Handle handle, LogicalDevice device, VkQueryType type, int slots, QueryLibrary library) {
 			super(handle, device);
 			this.type = requireNonNull(type);
 			this.slots = requireOneOrMore(slots);
@@ -313,7 +313,7 @@ public interface Query {
 	/**
 	 * Query API.
 	 */
-	interface Library {
+	interface QueryLibrary {
 		/**
 		 * Creates a query pool.
 		 * @param device			Logical device

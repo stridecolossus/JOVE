@@ -9,7 +9,7 @@ import org.sarge.jove.geometry.Matrix;
 import org.sarge.jove.platform.vulkan.*;
 import org.sarge.jove.platform.vulkan.image.VulkanImageLibrary;
 import org.sarge.jove.platform.vulkan.memory.MemoryLibrary;
-import org.sarge.jove.platform.vulkan.pipeline.PipelineLibrary;
+import org.sarge.jove.platform.vulkan.pipeline.PipelineAggregateLibrary;
 import org.sarge.jove.platform.vulkan.render.RenderLibrary;
 
 /**
@@ -44,7 +44,7 @@ public interface Vulkan {
 				VulkanCoreLibrary.class,
 				MemoryLibrary.class,
 				VulkanImageLibrary.class,
-				PipelineLibrary.class,
+				PipelineAggregateLibrary.class,
 				RenderLibrary.class,
 				// TODO...
 		};

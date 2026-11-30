@@ -18,7 +18,7 @@ import org.sarge.jove.util.BitField;
 public // TODO
 class VulkanBufferTest {
 
-	public static class MockVulkanBufferLibrary implements VulkanBuffer.Library {
+	public static class MockVulkanBufferLibrary implements VulkanBuffer.VulkanBufferLibrary {
 		@Override
 		public VkResult vkCreateBuffer(LogicalDevice device, VkBufferCreateInfo pCreateInfo, Handle pAllocator, Pointer pBuffer) {
 			assertEquals(VkStructureType.BUFFER_CREATE_INFO, pCreateInfo.sType);

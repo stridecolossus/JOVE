@@ -9,7 +9,7 @@ import java.util.*;
 import org.sarge.jove.common.Handle;
 import org.sarge.jove.platform.vulkan.*;
 import org.sarge.jove.platform.vulkan.core.LogicalDevice;
-import org.sarge.jove.platform.vulkan.pipeline.Pipeline.Library;
+import org.sarge.jove.platform.vulkan.pipeline.Pipeline.PipelineLibrary;
 import org.sarge.jove.platform.vulkan.render.RenderPass;
 import org.sarge.jove.util.BitField;
 
@@ -285,7 +285,7 @@ public class GraphicsPipelineBuilder {
 
 		// Create native pipelines
 		final Handle[] handles = new Handle[builders.length];
-		final Library library = device.library();
+		final PipelineLibrary library = device.library();
 		library.vkCreateGraphicsPipelines(device, cache, descriptors.length, descriptors, null, handles);
 
 		// Construct pipelines

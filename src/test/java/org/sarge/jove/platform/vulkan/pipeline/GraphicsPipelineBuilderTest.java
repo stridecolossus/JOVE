@@ -17,7 +17,7 @@ class GraphicsPipelineBuilderTest {
 	/**
 	 * Pipeline library.
 	 */
-	static class MockPipelineLibrary implements Pipeline.Library {
+	static class MockPipelineLibrary implements Pipeline.PipelineLibrary {
 		@Override
 		public VkResult vkCreateGraphicsPipelines(LogicalDevice device, PipelineCache pipelineCache, int createInfoCount, VkGraphicsPipelineCreateInfo[] pCreateInfos, Handle pAllocator, Handle[] pPipelines) {
 			// Check configuration

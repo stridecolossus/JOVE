@@ -18,7 +18,7 @@ class SwapchainTest {
 	/**
 	 * PResentation library.
 	 */
-	static class MockSwapchainLibrary implements Swapchain.Library {
+	static class MockSwapchainLibrary implements Swapchain.SwapchainLibrary {
 		public VkResult result = VkResult.VK_SUCCESS;
 
 		@Override

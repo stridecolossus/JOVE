@@ -5,6 +5,8 @@ make the various libraries explicit rather than just 'Library' (pointless shorte
 physical device selector has nasty side effect
 - but how to return device + map of families without lots of extra framework?
 
+redo particle class (see comments)
+
 **********
 generator for primitive arrays -> need to be handles?
 VkShaderModuleCreateInfo::pCode

@@ -8,7 +8,7 @@ import org.sarge.jove.foreign.Pointer;
 import org.sarge.jove.platform.vulkan.*;
 
 class VulkanSemaphoreTest {
-	private static class MockSemaphoreLibrary implements VulkanSemaphore.Library {
+	private static class MockSemaphoreLibrary implements VulkanSemaphore.VulkanSemaphoreLibrary {
 		@Override
 		public VkResult vkCreateSemaphore(LogicalDevice device, VkSemaphoreCreateInfo pCreateInfo, Handle pAllocator, Pointer pSemaphore) {
 			assertEquals(VkStructureType.SEMAPHORE_CREATE_INFO, pCreateInfo.sType);
@@ -24,7 +24,7 @@ class VulkanSemaphoreTest {
 
 	private VulkanSemaphore semaphore;
 	private LogicalDevice device;
-	private VulkanSemaphore.Library library;
+	private VulkanSemaphore.VulkanSemaphoreLibrary library;
 
 	@BeforeEach
 	void before() {

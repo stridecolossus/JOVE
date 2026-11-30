@@ -25,7 +25,7 @@ public class Fence extends VulkanObject {
 		info.flags = new BitField<>(flags);
 
 		// Create fence
-		final Library library = device.library();
+		final FenceLibrary library = device.library();
 		final var pointer = new Pointer();
 		library.vkCreateFence(device, info, null, pointer);
 
@@ -33,7 +33,7 @@ public class Fence extends VulkanObject {
 		return new Fence(pointer.handle(), device);
 	}
 
-	private final Library library;
+	private final FenceLibrary library;
 
 	/**
 	 * Constructor.
@@ -80,7 +80,7 @@ public class Fence extends VulkanObject {
 		}
 		final Fence[] array = fences.toArray(Fence[]::new);
 		final LogicalDevice device = array[0].device();
-		final Library library = array[0].library;
+		final FenceLibrary library = array[0].library;
 		library.vkResetFences(device, array.length, array);
 	}
 
@@ -105,7 +105,7 @@ public class Fence extends VulkanObject {
 		}
 		final Fence[] array = fences.toArray(Fence[]::new);
 		final LogicalDevice device = array[0].device();
-		final Library library = array[0].library;
+		final FenceLibrary library = array[0].library;
 		library.vkWaitForFences(device, array.length, array, all, timeout);
 	}
 
@@ -118,7 +118,7 @@ public class Fence extends VulkanObject {
 	 * Fence API.
 	 */
 	public // TODO
-	interface Library {
+	interface FenceLibrary {
 		/**
 		 * Creates a fence.
 		 * @param device			Device

@@ -14,14 +14,14 @@ import org.sarge.jove.platform.vulkan.*;
  * @author Sarge
  */
 public class Instance extends AbstractNativeObject {
-	private final Library library;
+	private final InstanceLibrary library;
 
 	/**
 	 * Constructor.
 	 * @param handle		Instance handle
 	 * @param library		Instance library
 	 */
-	Instance(Handle handle, Library library) {
+	Instance(Handle handle, InstanceLibrary library) {
 		super(handle);
 		this.library = requireNonNull(library);
 	}
@@ -47,7 +47,7 @@ public class Instance extends AbstractNativeObject {
 	 * @param layer			Optional layer name
 	 * @return Supported extensions
 	 */
-	public static VkExtensionProperties[] extensions(Library library, String layer) {
+	public static VkExtensionProperties[] extensions(InstanceLibrary library, String layer) {
 		final VulkanFunction<VkExtensionProperties[]> extensions = (count, array) -> library.vkEnumerateInstanceExtensionProperties(layer, count, array);
 		return VulkanFunction.invoke(extensions, VkExtensionProperties[]::new);
 	}
@@ -57,7 +57,7 @@ public class Instance extends AbstractNativeObject {
 	 * @param library Instance library
 	 * @return Supported layers
 	 */
-	public static VkLayerProperties[] layers(Library library) {
+	public static VkLayerProperties[] layers(InstanceLibrary library) {
 		final VulkanFunction<VkLayerProperties[]> layers = (count, array) -> library.vkEnumerateInstanceLayerProperties(count, array);
 		return VulkanFunction.invoke(layers, VkLayerProperties[]::new);
 	}
@@ -142,7 +142,7 @@ public class Instance extends AbstractNativeObject {
 		 * @param library Instance library
 		 * @return Instance
 		 */
-		public Instance build(Library library) {
+		public Instance build(InstanceLibrary library) {
 			final VkInstanceCreateInfo info = create();
 			final var pointer = new Pointer();
 			library.vkCreateInstance(info, null, pointer);
@@ -187,7 +187,7 @@ public class Instance extends AbstractNativeObject {
 	/**
 	 * Vulkan API for instance management.
 	 */
-	interface Library {
+	interface InstanceLibrary {
 		/**
 		 * Creates the vulkan instance.
 		 * @param info				Instance descriptor

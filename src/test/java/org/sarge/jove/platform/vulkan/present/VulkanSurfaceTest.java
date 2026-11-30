@@ -16,7 +16,7 @@ import org.sarge.jove.platform.vulkan.core.WorkQueue.Family;
 import org.sarge.jove.platform.vulkan.present.VulkanSurface.Properties;
 
 class VulkanSurfaceTest {
-	static class MockVulkanSurfaceLibrary implements VulkanSurface.Library {
+	static class MockVulkanSurfaceLibrary implements VulkanSurface.VulkanSurfaceLibrary {
 		private boolean destroyed;
 
 		@Override

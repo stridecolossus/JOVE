@@ -174,13 +174,13 @@ public class VulkanBuffer extends VulkanObject {
 		}
 
 		// Create fill command
-		final Library library = this.device().library();
+		final VulkanBufferLibrary library = this.device().library();
 		return buffer -> library.vkCmdFillBuffer(buffer, this, offset, size, value);
 	}
 
 	@Override
 	protected final Destructor<VulkanBuffer> destructor() {
-		final Library library = this.device().library();
+		final VulkanBufferLibrary library = this.device().library();
 		return library::vkDestroyBuffer;
 	}
 
@@ -232,7 +232,7 @@ public class VulkanBuffer extends VulkanObject {
 
 			// Allocate buffer
 			final LogicalDevice device = allocator.device();
-			final Library library = device.library();
+			final VulkanBufferLibrary library = device.library();
 			final Pointer pointer = new Pointer();
 			library.vkCreateBuffer(device, info, null, pointer);
 
@@ -295,7 +295,7 @@ public class VulkanBuffer extends VulkanObject {
 	/**
 	 * Vulkan buffer API.
 	 */
-	public interface Library {
+	public interface VulkanBufferLibrary {
 		/**
 		 * Creates a buffer.
 		 * @param device			Logical device

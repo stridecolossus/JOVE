@@ -49,7 +49,7 @@ public class Swapchain extends VulkanObject {
 	 */
 	private static final ReverseMapping<VkResult> MAPPING = new ReverseMapping<>(VkResult.class);
 
-	private final Library library;
+	private final SwapchainLibrary library;
 	private final VkFormat format;
 	private final Dimensions extents;
 	private List<Image> attachments;
@@ -104,7 +104,7 @@ public class Swapchain extends VulkanObject {
 	private List<Image> createAttachments() {
 		// Retrieve swapchain image handles
 		final LogicalDevice device = this.device();
-		final Library library = device.library();
+		final SwapchainLibrary library = device.library();
 		final VulkanFunction<Handle[]> function = (count, array) -> library.vkGetSwapchainImagesKHR(device, this, count, array);
 		final Handle[] handles = VulkanFunction.invoke(function, Handle[]::new);
 
@@ -201,7 +201,7 @@ public class Swapchain extends VulkanObject {
 	 * @throws Invalidated if a swapchain image is {@link VkResult#ERROR_OUT_OF_DATE_KHR} or {@link VkResult#SUBOPTIMAL_KHR}
 	 * @see PresentationTaskBuilder
 	 */
-	public static void present(Library library, WorkQueue queue, VkPresentInfoKHR info) throws Invalidated {
+	public static void present(SwapchainLibrary library, WorkQueue queue, VkPresentInfoKHR info) throws Invalidated {
 		final int code = library.vkQueuePresentKHR(queue, info);
 
         if(code != VkResult.VK_SUCCESS.value()) {
@@ -441,7 +441,7 @@ info.imageSharingMode = VkSharingMode.EXCLUSIVE;
 		 * Creates the swapchain.
 		 */
 		private static Handle create(LogicalDevice device, VkSwapchainCreateInfoKHR info) {
-			final Library library = device.library();
+			final SwapchainLibrary library = device.library();
 			final Pointer pointer = new Pointer();
 			library.vkCreateSwapchainKHR(device, info, null, pointer);
 			return pointer.handle();
@@ -451,7 +451,7 @@ info.imageSharingMode = VkSharingMode.EXCLUSIVE;
 	/**
 	 * Swapchain API.
 	 */
-	public interface Library {
+	public interface SwapchainLibrary {
 		/**
 		 * Creates a swapchain for the given device.
 		 * @param device			Logical device

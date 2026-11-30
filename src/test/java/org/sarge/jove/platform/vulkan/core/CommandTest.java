@@ -20,7 +20,7 @@ import org.sarge.jove.util.BitField;
 public // TODO
 class CommandTest {
 
-	public static class MockCommandLibrary implements Command.Library {
+	public static class MockCommandLibrary implements Command.CommandLibrary {
 		private Stage stage = INITIAL;
 
 		@Override

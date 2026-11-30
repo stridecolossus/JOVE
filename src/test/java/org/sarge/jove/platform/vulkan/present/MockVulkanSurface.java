@@ -10,7 +10,7 @@ public class MockVulkanSurface extends VulkanSurface {
 		this(new MockVulkanSurfaceLibrary());
 	}
 
-	public MockVulkanSurface(Library library) {
+	public MockVulkanSurface(VulkanSurfaceLibrary library) {
 		super(new MockWindow(), new MockInstance(), library);
 	}
 }

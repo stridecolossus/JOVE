@@ -9,7 +9,7 @@ import org.sarge.jove.platform.vulkan.*;
 import org.sarge.jove.platform.vulkan.core.*;
 
 class ShaderTest {
-	static class MockShaderLibrary implements Shader.Library {
+	static class MockShaderLibrary implements Shader.ShaderLibrary {
 		@Override
 		public VkResult vkCreateShaderModule(LogicalDevice device, VkShaderModuleCreateInfo info, Handle pAllocator, Pointer shader) {
 			assertEquals(VkStructureType.SHADER_MODULE_CREATE_INFO, info.sType);
