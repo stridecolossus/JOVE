@@ -3,6 +3,7 @@ package org.sarge.jove.foreign;
 import static java.util.Objects.requireNonNull;
 
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * A <i>registry</i> maps built-in and domain types to a corresponding native transformer.
@@ -27,7 +28,7 @@ public class Registry {
 	private final Map<Class, TransformerFactory> factories = new HashMap<>();
 
 	@SuppressWarnings("rawtypes")
-	private final Map<Class, Transformer> registry = new HashMap<>();
+	private final Map<Class, Transformer> registry = new ConcurrentHashMap<>();
 
 	/**
 	 * Determines the transformer for the given type.

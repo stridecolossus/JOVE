@@ -189,7 +189,7 @@ class FieldMapping {
 
 //					final VarHandle handle = member.arrayElementVarHandle();
 
-					System.out.println("type=%s member=%s path=%s seq=%s".formatted(type, member, path, seq));
+					//System.out.println("type=%s member=%s path=%s seq=%s".formatted(type, member, path, seq));
 
 					final long length = seq.elementCount();
 					final long offset = seq.byteOffset();

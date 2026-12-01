@@ -135,14 +135,14 @@ public class Camera {
 		right = new Normal(up.cross(direction));
 		y = new Normal(direction.cross(right));
 
-		// TODO...
-		if(Float.isNaN(right.x) || Float.isNaN(right.y) || Float.isNaN(right.z)) {
-			System.out.println("RIGHT "+right);
-		}
-		if(Float.isNaN(y.x) || Float.isNaN(y.y) || Float.isNaN(y.z)) {
-			System.out.println("Y "+y);
-		}
-		// TODO
+//		// TODO...
+//		if(Float.isNaN(right.x) || Float.isNaN(right.y) || Float.isNaN(right.z)) {
+//			System.out.println("RIGHT "+right);
+//		}
+//		if(Float.isNaN(y.x) || Float.isNaN(y.y) || Float.isNaN(y.z)) {
+//			System.out.println("Y "+y);
+//		}
+//		// TODO
 	}
 
 	/**

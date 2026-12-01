@@ -111,9 +111,9 @@ public class Animator extends AbstractPlayable implements Frame.Listener {
 //		final long elapsed = frame.elapsed().toMillis();
 		final long elapsed = frame.elapsed().toNanos();
 
-		if(elapsed == 0) {
-			System.out.println("********* ZERO");
-		}
+//		if(elapsed == 0) {
+//			System.out.println("********* ZERO");
+//		}
 
 		time += elapsed * speed;
 

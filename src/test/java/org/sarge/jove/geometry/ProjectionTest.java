@@ -2,8 +2,6 @@ package org.sarge.jove.geometry;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import java.util.Arrays;
-
 import org.junit.jupiter.api.*;
 import org.sarge.jove.common.Dimensions;
 import org.sarge.jove.control.Camera;
@@ -40,8 +38,8 @@ class ProjectionTest {
 	void frustum() {
 		final Camera camera = new Camera();
 		final Matrix matrix = Projection.perspective(MathsUtility.toRadians(90)).matrix(viewport).multiply(camera.matrix());
-		System.out.println(matrix);
-		System.out.println("----------");
+//		System.out.println(matrix);
+//		System.out.println("----------");
 
 		extract("left", matrix, 4, 1);
 		subtract("right", matrix, 4, 1);
@@ -58,7 +56,7 @@ class ProjectionTest {
 		for(int n = 0; n < 4; ++n) {
 			col[n] = matrix.get(n, a-1) + matrix.get(n, b-1);
 		}
-		System.out.println(name + "\t" + Arrays.toString(col));
+//		System.out.println(name + "\t" + Arrays.toString(col));
 	}
 
 	private static void subtract(String name, Matrix matrix, int a, int b) {
@@ -66,7 +64,7 @@ class ProjectionTest {
 		for(int n = 0; n < 4; ++n) {
 			col[n] = matrix.get(n, a-1) - matrix.get(n, b-1);
 		}
-		System.out.println(name + "\t" + Arrays.toString(col));
+//		System.out.println(name + "\t" + Arrays.toString(col));
 	}
 
 	//For performance, you perform frustum culling on the CPU to avoid even submitting invisible objects to the pipeline.
