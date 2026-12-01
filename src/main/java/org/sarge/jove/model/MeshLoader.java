@@ -169,7 +169,7 @@ public class MeshLoader {
 
 	private static void write(MeshData data, DataOutputStream out) throws IOException {
 		final int length = data.length();
-		final var buffer = ByteBuffer.allocateDirect(length);
+		final var buffer = ByteBuffer.allocate(length);
 		data.buffer(buffer);
 		buffer.flip();
 		out.writeInt(length);

@@ -5,7 +5,6 @@ import static org.sarge.jove.util.Validation.requireZeroOrMore;
 
 import org.sarge.jove.geometry.Point;
 import org.sarge.jove.model.Coordinate.Coordinate2D;
-import org.sarge.jove.model.Coordinate.Coordinate2D.Corners;
 
 /**
  * A <i>glyph mesh builder</i> is used to construct the vertex data for multi-line text comprising glyph quads.
@@ -20,6 +19,32 @@ public class GlyphMeshBuilder {
 //	private float x, y;
 	private Point cursor = Point.ORIGIN;
 	private float margin = Float.MAX_VALUE;
+
+
+
+
+	/**
+	 * A pair of <i>corners</i> defines a texture coordinate rectangle.
+	 */
+	public record Corners(Coordinate2D topLeft, Coordinate2D bottomRight) {
+		/**
+		 * Constructor.
+		 * @param topLeft			Top-left coordinate
+		 * @param bottomRight		Bottom-right coordinate
+		 */
+		public Corners {
+			requireNonNull(topLeft);
+			requireNonNull(bottomRight);
+		}
+
+		/**
+		 * Default constructor.
+		 */
+		public Corners() {
+			this(Coordinate2D.TOP_LEFT, Coordinate2D.BOTTOM_RIGHT);
+		}
+	}
+
 
 	/**
 	 * Constructor.

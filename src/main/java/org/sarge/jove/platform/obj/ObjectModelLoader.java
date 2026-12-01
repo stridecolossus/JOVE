@@ -101,7 +101,7 @@ public class ObjectModelLoader {
 		}
 
 		// Build model
-		return model.build();
+		return model.meshes();
 	}
 
 	/**

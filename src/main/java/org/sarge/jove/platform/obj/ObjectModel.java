@@ -71,10 +71,9 @@ class ObjectModel {
 	}
 
 	/**
-	 * Constructs this OBJ model.
 	 * @return Meshes
 	 */
-	public List<MutableMesh> build() {
+	public List<MutableMesh> meshes() {
 		return meshes;
 	}
 }

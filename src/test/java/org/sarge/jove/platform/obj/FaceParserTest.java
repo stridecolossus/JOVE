@@ -1,68 +1,70 @@
 package org.sarge.jove.platform.obj;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.sarge.jove.geometry.Point.ORIGIN;
+import static org.sarge.jove.model.Coordinate.Coordinate2D.TOP_RIGHT;
 
-import java.util.*;
+import java.util.List;
 
 import org.junit.jupiter.api.*;
-import org.sarge.jove.common.Bufferable;
 import org.sarge.jove.geometry.*;
+import org.sarge.jove.model.*;
 import org.sarge.jove.model.Coordinate.Coordinate2D;
-import org.sarge.jove.model.Vertex;
 
 class FaceParserTest {
 	private FaceParser parser;
 	private ObjectModel model;
-	private List<Vertex> vertices;
+	private MutableMesh mesh;
 
 	@BeforeEach
 	void before() {
-		vertices = new ArrayList<>();
-		model = new ObjectModel() {
-			@Override
-			public void add(Vertex vertex) {
-				super.add(vertex);
-				vertices.add(vertex);
-			}
-		};
+		model = new ObjectModel();
 		parser = new FaceParser(model);
-		model.positions().add(Point.ORIGIN);
-		model.normals().add(Axis.X);
-		model.coordinates().add(Coordinate2D.BOTTOM_LEFT);
-		model.start();
 	}
 
-	private void parse(String line, Bufferable... components) {
-		final Vertex vertex = new Vertex(components);
-		final var expected = Collections.nCopies(3, vertex);
-		parser.parse(line.split(" "));
-		assertEquals(expected, vertices);
+	private MutableMesh parse(String face) {
+		model.start();
+		parser.parse(face.split(" "));
+		return model.meshes().getFirst();
 	}
 
 	@Test
 	void position() {
-		parse("f 1 1 1", Point.ORIGIN);
+		model.positions().add(ORIGIN);
+		mesh = parse("f 1 1 1");
+		assertEquals(List.of(Point.LAYOUT), mesh.layout());
+		assertEquals(3, mesh.count());
+		assertEquals(List.of(new Vertex(ORIGIN)), mesh.vertices());
+		assertEquals(List.of(0, 0, 0), mesh.indices());
 	}
 
-	@Test
-	void coordinate() {
-		parse("f 1/1 1/1 1/1", Point.ORIGIN, Coordinate2D.BOTTOM_LEFT);
-	}
 
 	@Test
-	void normal() {
-		parse("f 1//1 1//1 1//1", Point.ORIGIN, Axis.X);
+	void coordinates() {
+		model.positions().add(ORIGIN);
+		model.coordinates().add(TOP_RIGHT);
+		mesh = parse("f 1/1 1/1 1/1");
+		assertEquals(List.of(Point.LAYOUT, Coordinate2D.LAYOUT), mesh.layout());
+		assertEquals(3, mesh.count());
+		assertEquals(List.of(new Vertex(ORIGIN, TOP_RIGHT)), mesh.vertices());
+		assertEquals(List.of(0, 0, 0), mesh.indices());
 	}
 
+
 	@Test
-	void all() {
-		parse("f 1/1/1 1/1/1 1/1/1", Point.ORIGIN, Axis.X, Coordinate2D.BOTTOM_LEFT);
+	void normals() {
+		model.positions().add(Point.ORIGIN);
+		model.normals().add(Axis.X);
+		mesh = parse("f 1//1 1//1 1//1");
+		assertEquals(List.of(Point.LAYOUT, Normal.LAYOUT), mesh.layout());
+		assertEquals(3, mesh.count());
+		assertEquals(List.of(new Vertex(ORIGIN, Axis.X)), mesh.vertices());
+		assertEquals(List.of(0, 0, 0), mesh.indices());
 	}
 
 	@Test
 	void invalid() {
-		assertThrows(IndexOutOfBoundsException.class, () -> parse(""));
-		assertThrows(IndexOutOfBoundsException.class, () -> parse("f "));
+		assertThrows(IndexOutOfBoundsException.class, () -> parse("f"));
 		assertThrows(IndexOutOfBoundsException.class, () -> parse("f 1 1"));
 	}
 

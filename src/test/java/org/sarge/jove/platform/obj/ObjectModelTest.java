@@ -19,7 +19,7 @@ class ObjectModelTest {
 	@Test
 	void empty() {
 		model.start();
-		assertEquals(0, model.build().size());
+		assertEquals(0, model.meshes().size());
 	}
 
 	@Test
@@ -35,7 +35,7 @@ class ObjectModelTest {
 		model.add(vertex);
 
 		// Build model
-		final List<MutableMesh> list = model.build();
+		final List<MutableMesh> list = model.meshes();
 		assertEquals(1, list.size());
 
 		// Check model

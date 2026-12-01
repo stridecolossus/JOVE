@@ -216,6 +216,6 @@ public class MutableMesh implements Mesh {
 
 	@Override
 	public String toString() {
-		return String.format("MeshBuilder[primitive=%s layout=%s vertices=%d index=%s:%d".formatted(primitive, layout, type, vertices.size(), indices.size()));
+		return String.format("MeshBuilder[primitive=%s layout=%s vertices=%d index=%s:%d".formatted(primitive, layout, vertices.size(), type, indices.size()));
 	}
 }

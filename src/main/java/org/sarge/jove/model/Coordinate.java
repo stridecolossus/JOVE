@@ -1,7 +1,5 @@
 package org.sarge.jove.model;
 
-import static java.util.Objects.requireNonNull;
-
 import java.nio.ByteBuffer;
 import java.util.Arrays;
 
@@ -83,29 +81,6 @@ public sealed interface Coordinate extends Bufferable {
 					MathsUtility.isApproxEqual(this.u, that.u) &&
 					MathsUtility.isApproxEqual(this.v, that.v);
 		}
-
-		/**
-		 * A pair of <i>corners</i> defines a texture coordinate rectangle.
-		 */
-		public record Corners(Coordinate2D topLeft, Coordinate2D bottomRight) {
-			/**
-			 * Constructor.
-			 * @param topLeft			Top-left coordinate
-			 * @param bottomRight		Bottom-right coordinate
-			 */
-			public Corners {
-				requireNonNull(topLeft);
-				requireNonNull(bottomRight);
-			}
-
-			/**
-			 * Default constructor.
-			 */
-			public Corners() {
-				this(TOP_LEFT, BOTTOM_RIGHT);
-			}
-		}
-		// TODO - only used by glyphs?
 	}
 
 	/**
