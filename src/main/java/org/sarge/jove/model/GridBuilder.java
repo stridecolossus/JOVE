@@ -3,11 +3,8 @@ package org.sarge.jove.model;
 import static java.util.Objects.requireNonNull;
 import static org.sarge.jove.util.Validation.requireZeroOrMore;
 
-import java.nio.ByteBuffer;
-
 import org.sarge.jove.common.Dimensions;
 import org.sarge.jove.geometry.Point;
-import org.sarge.jove.model.Coordinate.Coordinate2D;
 import org.sarge.jove.util.*;
 
 /**
@@ -147,78 +144,79 @@ public class GridBuilder {
 	 * @return New grid mesh
 	 */
 	public MutableMesh build() {
-		// Init mesh
-		final var mesh = new IndexedMesh(primitive, Point.LAYOUT, Coordinate2D.LAYOUT);
-
-		// Calculate half distance in both directions
-		final int w = size.width();
-		final int h = size.height();
-		final float halfWidth = tile * (w - 1) / 2;
-		final float halfHeight = tile * (h - 1) / 2;
-
-		// Build grid vertices (column major)
-		for(int row = 0; row < h; ++row) {
-			for(int col = 0; col < w; ++col) {
-				// Determine grid position and height
-				final float x = col * tile - halfWidth;
-				final float z = row * tile - halfHeight;
-				final float y = height.height(row, col);
-				final Point pos = new Point(x, y, z);
-
-				// TODO - normals from height function
-
-				// Calculate texture coordinate
-				final Coordinate2D coord = new Coordinate2D((float) col / w, (float) row / h);
-
-				// Add grid vertex
-				final Vertex vertex = vertex(pos, coord);
-				mesh.add(vertex);
-			}
-		}
-
-		/**
-		 *
-		 * TODO
-		 *
-		 * did the implementation using the index factory use degenerate triangles...
-		 *
-		 * 0 - 1 - 2
-		 * |   |   |
-		 * 3 - 4 - 5
-		 * |   |   |
-		 * 6 - 7 - 8
-		 * |   |   |
-		 * etc
-		 *
-		 * 031 425 [5] 364 758
-		 *
-		 * 031 314 142 425
-		 * [255 553]
-		 * 364 647 475 758
-		 * etc
-		 *
-		 * if not then how did it work?
-		 *
-		 * was there ever any sense in combining the use cases anyway?
-		 *
-		 * i.e. a pair of counter-clockwise triangles for the faces of a cube is probably only ever used for that use case (?)
-		 *
-		 * whereas a grid has a different index order anyway, dependant on the 'width' of the grid
-		 * i.e. a quad of 2 triangles is ROW major, whereas this grid is COLUMN major
-		 *
-		 * so just treat the two cases completely separate and have done with it!
-		 *
-		 */
-
-		// Build index
-//		IntStream
-//				.range(0, h - 1)
-//				.mapToObj(row -> index.row(row))
-//				.flatMapToInt(row -> row.indices(w - 1))
-//				.forEach(mesh::add);
-
-		// Construct grid
-		return mesh;
+//		// Init mesh
+//		final var mesh = new IndexedMesh(primitive, Point.LAYOUT, Coordinate2D.LAYOUT);
+//
+//		// Calculate half distance in both directions
+//		final int w = size.width();
+//		final int h = size.height();
+//		final float halfWidth = tile * (w - 1) / 2;
+//		final float halfHeight = tile * (h - 1) / 2;
+//
+//		// Build grid vertices (column major)
+//		for(int row = 0; row < h; ++row) {
+//			for(int col = 0; col < w; ++col) {
+//				// Determine grid position and height
+//				final float x = col * tile - halfWidth;
+//				final float z = row * tile - halfHeight;
+//				final float y = height.height(row, col);
+//				final Point pos = new Point(x, y, z);
+//
+//				// TODO - normals from height function
+//
+//				// Calculate texture coordinate
+//				final Coordinate2D coord = new Coordinate2D((float) col / w, (float) row / h);
+//
+//				// Add grid vertex
+//				final Vertex vertex = vertex(pos, coord);
+//				mesh.add(vertex);
+//			}
+//		}
+//
+//		/**
+//		 *
+//		 * TODO
+//		 *
+//		 * did the implementation using the index factory use degenerate triangles...
+//		 *
+//		 * 0 - 1 - 2
+//		 * |   |   |
+//		 * 3 - 4 - 5
+//		 * |   |   |
+//		 * 6 - 7 - 8
+//		 * |   |   |
+//		 * etc
+//		 *
+//		 * 031 425 [5] 364 758
+//		 *
+//		 * 031 314 142 425
+//		 * [255 553]
+//		 * 364 647 475 758
+//		 * etc
+//		 *
+//		 * if not then how did it work?
+//		 *
+//		 * was there ever any sense in combining the use cases anyway?
+//		 *
+//		 * i.e. a pair of counter-clockwise triangles for the faces of a cube is probably only ever used for that use case (?)
+//		 *
+//		 * whereas a grid has a different index order anyway, dependant on the 'width' of the grid
+//		 * i.e. a quad of 2 triangles is ROW major, whereas this grid is COLUMN major
+//		 *
+//		 * so just treat the two cases completely separate and have done with it!
+//		 *
+//		 */
+//
+//		// Build index
+////		IntStream
+////				.range(0, h - 1)
+////				.mapToObj(row -> index.row(row))
+////				.flatMapToInt(row -> row.indices(w - 1))
+////				.forEach(mesh::add);
+//
+//		// Construct grid
+//		return mesh;
+		return null;
 	}
 
 	/**
@@ -229,12 +227,14 @@ public class GridBuilder {
 	 * @return Vertex
 	 */
 	protected Vertex vertex(Point pos, Coordinate coord) {
-		return new Vertex(pos) {
-			@Override
-			public void buffer(ByteBuffer bb) {
-				super.buffer(bb);
-				coord.buffer(bb);
-			}
-		};
+		// TODO
+		return null;
+//		return new Vertex(pos) {
+//			@Override
+//			public void buffer(ByteBuffer bb) {
+//				super.buffer(bb);
+//				coord.buffer(bb);
+//			}
+//		};
 	}
 }

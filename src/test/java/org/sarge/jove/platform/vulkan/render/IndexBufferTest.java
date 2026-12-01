@@ -3,6 +3,7 @@ package org.sarge.jove.platform.vulkan.render;
 import static org.junit.jupiter.api.Assertions.*;
 
 import org.junit.jupiter.api.*;
+import org.sarge.jove.model.IndexType;
 import org.sarge.jove.platform.vulkan.*;
 import org.sarge.jove.platform.vulkan.core.*;
 import org.sarge.jove.platform.vulkan.core.VulkanBufferTest.MockVulkanBufferLibrary;
@@ -38,10 +39,9 @@ class IndexBufferTest {
 	@DisplayName("The Vulkan index type can be determined from the data type of the index")
 	@Test
 	void type() {
-		assertEquals(VkIndexType.UINT8_EXT, IndexBuffer.type(Byte.BYTES));
-		assertEquals(VkIndexType.UINT16, IndexBuffer.type(Short.BYTES));
-		assertEquals(VkIndexType.UINT32, IndexBuffer.type(Integer.BYTES));
-		assertThrows(IllegalArgumentException.class, () -> IndexBuffer.type(Long.BYTES));
+		assertEquals(VkIndexType.UINT8_EXT, IndexBuffer.type(IndexType.BYTE));
+		assertEquals(VkIndexType.UINT16, IndexBuffer.type(IndexType.SHORT));
+		assertEquals(VkIndexType.UINT32, IndexBuffer.type(IndexType.INTEGER));
 	}
 
 	@Test

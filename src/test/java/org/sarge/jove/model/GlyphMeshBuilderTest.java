@@ -1,13 +1,12 @@
 package org.sarge.jove.model;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.*;
 
 import org.junit.jupiter.api.*;
 import org.sarge.jove.geometry.Point;
 import org.sarge.jove.model.Coordinate.Coordinate2D;
-import org.sarge.jove.model.GlyphMeshBuilder.GlyphVertex;
 
 @Disabled("TODO")
 class GlyphMeshBuilderTest {
@@ -31,7 +30,7 @@ class GlyphMeshBuilderTest {
     	@Test
     	void empty() {
     		assertEquals(0, mesh.count());
-    		assertEquals(0, mesh.vertices().length());
+    		assertEquals(0, mesh.vertexBuffer().length());
     	}
 
 		@DisplayName("has a cursor at the origin")
@@ -43,7 +42,7 @@ class GlyphMeshBuilderTest {
 		@DisplayName("is not indexed")
     	@Test
     	void index() {
-			assertFalse(mesh instanceof IndexedMesh);
+//			assertFalse(mesh instanceof IndexedMesh);
 		}
 
 		@DisplayName("is comprised of triangles with texture coordinates")
@@ -68,27 +67,27 @@ class GlyphMeshBuilderTest {
 			assertEquals(new Point(3, 0, 0), builder.cursor());
 		}
 
-		@DisplayName("creates a quad comprised of two counter-clockwise triangles at the cursor position")
-		@Test
-		void vertices() {
-			assertEquals(6, mesh.count());
-
-			final float w = 1f / 16;
-			final float u = w;
-			final float v = 4 * w;
-
-			final var topLeft = new GlyphVertex(new Point(0, 0, 0), new Coordinate2D(u, v));
-			final var bottomLeft = new GlyphVertex(new Point(0, w, 0), new Coordinate2D(u, v + w));
-			final var topRight = new GlyphVertex(new Point(w, 0, 0), new Coordinate2D(u + w, v));
-			final var bottomRight = new GlyphVertex(new Point(w, w, 0), new Coordinate2D(u + w, v + w));
-
-			final Vertex[] expected = {
-					topLeft, bottomLeft, topRight,
-					bottomLeft, bottomRight, topRight,
-			};
-//			assertArrayEquals(expected, mesh.vertexData().toArray());
-// TODO
-		}
+//		@DisplayName("creates a quad comprised of two counter-clockwise triangles at the cursor position")
+//		@Test
+//		void vertices() {
+//			assertEquals(6, mesh.count());
+//
+//			final float w = 1f / 16;
+//			final float u = w;
+//			final float v = 4 * w;
+//
+//			final var topLeft = new GlyphVertex(new Point(0, 0, 0), new Coordinate2D(u, v));
+//			final var bottomLeft = new GlyphVertex(new Point(0, w, 0), new Coordinate2D(u, v + w));
+//			final var topRight = new GlyphVertex(new Point(w, 0, 0), new Coordinate2D(u + w, v));
+//			final var bottomRight = new GlyphVertex(new Point(w, w, 0), new Coordinate2D(u + w, v + w));
+//
+//			final Vertex[] expected = {
+//					topLeft, bottomLeft, topRight,
+//					bottomLeft, bottomRight, topRight,
+//			};
+////			assertArrayEquals(expected, mesh.vertexData().toArray());
+//// TODO
+//		}
 
 		@DisplayName("advances the cursor but does not create a quad for a white-space character")
 		@Test

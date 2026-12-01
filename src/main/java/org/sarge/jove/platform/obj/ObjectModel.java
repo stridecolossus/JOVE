@@ -15,8 +15,8 @@ class ObjectModel {
 	private final VertexComponentList<Point> positions = new VertexComponentList<>();
 	private final VertexComponentList<Normal> normals = new VertexComponentList<>();
 	private final VertexComponentList<Coordinate2D> coordinates = new VertexComponentList<>();
-	private final List<IndexedMesh> meshes = new ArrayList<>();
-	private IndexedMesh current;
+	private final List<MutableMesh> meshes = new ArrayList<>();
+	private MutableMesh current;
 
 	/**
 	 * @return Vertex positions
@@ -74,7 +74,7 @@ class ObjectModel {
 	 * Constructs this OBJ model.
 	 * @return Meshes
 	 */
-	public List<IndexedMesh> build() {
+	public List<MutableMesh> build() {
 		return meshes;
 	}
 }

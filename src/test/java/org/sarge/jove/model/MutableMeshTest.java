@@ -2,13 +2,10 @@ package org.sarge.jove.model;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import java.nio.ByteBuffer;
 import java.util.List;
 
 import org.junit.jupiter.api.*;
-import org.sarge.jove.common.Colour;
 import org.sarge.jove.geometry.*;
-import org.sarge.jove.model.Coordinate.Coordinate2D;
 import org.sarge.jove.scene.volume.Bounds;
 
 class MutableMeshTest {
@@ -17,87 +14,127 @@ class MutableMeshTest {
 
 	@BeforeEach
 	void before() {
-		vertex = new Vertex(Point.ORIGIN, Axis.Z, Coordinate2D.TOP_LEFT);
-		mesh = new MutableMesh(Primitive.TRIANGLE, Point.LAYOUT, Normal.LAYOUT, Coordinate2D.LAYOUT);
+		vertex = new Vertex(Point.ORIGIN);
+		mesh = new MutableMesh(Primitive.TRIANGLE, Point.LAYOUT);
+	}
+
+	@Test
+	void constructor() {
+		assertEquals(Primitive.TRIANGLE, mesh.primitive());
+		assertEquals(List.of(Point.LAYOUT), mesh.layout());
+		assertEquals(0, mesh.count());
+		assertEquals(List.of(), mesh.vertices());
+		assertEquals(List.of(), mesh.indices());
+		assertEquals(IndexType.INTEGER, mesh.indexType());
+		assertEquals(false, mesh.isRestartIndex());
+		assertEquals(0, mesh.vertexBuffer().length());
+		assertEquals(0, mesh.index().length());
+		assertEquals(Bounds.EMPTY, mesh.bounds());
+	}
+
+	@Test
+	void vertices() {
+		mesh.add(vertex);
+		assertEquals(1, mesh.count());
+		assertEquals(List.of(vertex), mesh.vertices());
+		assertEquals(List.of(), mesh.indices());
+		assertEquals(12, mesh.vertexBuffer().length());
+	}
+
+	@Test
+	void bounds() {
+		final var min = new Point(1, 2, 3);
+		final var max = new Point(4, 5, 6);
+		mesh.add(new Vertex(min));
+		mesh.add(new Vertex(max));
+		mesh.add(new Vertex(max));
+		assertEquals(new Bounds(min, max), mesh.bounds());
 	}
 
 	@Nested
-	class Empty {
+	class Indexed {
 		@Test
-		void count() {
-			assertEquals(0, mesh.count());
-		}
-
-		@Test
-		void vertices() {
-			final var vertices = mesh.vertices();
-			assertEquals(0, vertices.length());
-		}
-
-		@Test
-		void bounds() {
-			assertEquals(Bounds.EMPTY, mesh.bounds());
-		}
-	}
-
-	@Nested
-	class Added {
-		@BeforeEach
-		void before() {
+		void add() {
 			mesh.add(vertex);
-		}
-
-		@Test
-		void count() {
-			assertEquals(1, mesh.count());
-		}
-
-		@Test
-		void vertices() {
-			final var vertices = mesh.vertices();
-			final int length = (3 + 3 + 2) * 4;
-			assertEquals(length, vertices.length());
-
-			final var buffer = ByteBuffer.allocate(length);
-			vertices.buffer(buffer);
-			assertEquals(0, buffer.remaining());
-		}
-
-		@Test
-		void bounds() {
-			final Point p = new Point(1, 2, 3);
-			mesh.add(vertex);
-			mesh.add(new Vertex(p, Axis.Z, Coordinate2D.TOP_LEFT));
-			assertEquals(new Bounds(Point.ORIGIN, p), mesh.bounds());
-		}
-	}
-
-	@Nested
-	class RemoveLayoutTest {
-		@BeforeEach
-		void before() {
-			mesh.add(vertex);
-		}
-
-		@Test
-		void remove() {
-			mesh.remove(Normal.LAYOUT);
-			assertEquals(List.of(Point.LAYOUT, Coordinate2D.LAYOUT), mesh.layout());
-			assertEquals(List.of(Point.ORIGIN, Coordinate2D.TOP_LEFT), vertex.components());
+			mesh.add(0);
+			mesh.add(0);
+			assertEquals(2, mesh.count());
+			assertEquals(false, mesh.isRestartIndex());
+			assertEquals(List.of(vertex), mesh.vertices());
+			assertEquals(List.of(0, 0), mesh.indices());
 		}
 
 		@Test
 		void invalid() {
-			assertThrows(IllegalArgumentException.class, () -> mesh.remove(Colour.LAYOUT));
+			assertThrows(IndexOutOfBoundsException.class, () -> mesh.add(-1));
+			assertThrows(IndexOutOfBoundsException.class, () -> mesh.add(0));
+		}
+
+		@Test
+		void restart() {
+			mesh.restart();
+			assertEquals(true, mesh.isRestartIndex());
+			assertEquals(1, mesh.count());
+		}
+
+		@Test
+		void length() {
+			mesh.add(vertex);
+			mesh.add(0);
+			assertEquals(4, mesh.index().length());
+		}
+	}
+
+	@DisplayName("The index type...")
+	@Nested
+	class Maximum {
+		@BeforeEach
+		void before() {
+			for(int n = 0; n < 256; ++n) {
+				mesh.add(vertex);
+				mesh.add(n);
+			}
+		}
+
+		@DisplayName("can be set to a smaller element size that accomodates")
+		@Test
+		void integers() {
+			mesh.index(IndexType.INTEGER);
+			assertEquals(IndexType.INTEGER, mesh.indexType());
+			assertEquals(1024, mesh.index().length());
+		}
+
+		@Test
+		void shorts() {
+			mesh.index(IndexType.SHORT);
+			assertEquals(IndexType.SHORT, mesh.indexType());
+			assertEquals(512, mesh.index().length());
+		}
+
+		@Test
+		void bytes() {
+			mesh.index(IndexType.BYTE);
+			assertEquals(IndexType.BYTE, mesh.indexType());
+			assertEquals(256, mesh.index().length());
+		}
+
+		@DisplayName("cannot be smaller")
+		@Test
+		void maximum() {
+			mesh.add(vertex);
+			assertThrows(IllegalStateException.class, () -> mesh.index(IndexType.BYTE));
+		}
+
+		@DisplayName("cannot add if exceeds")
+		@Test
+		void add() {
+			mesh.index(IndexType.BYTE);
+			assertThrows(IllegalStateException.class, () -> mesh.add(vertex));
 		}
 	}
 
 	@Test
-	void compute() {
-		mesh.add(new Vertex(Point.ORIGIN, Axis.X));
-		mesh.add(new Vertex(new Point(1, 0, 0), Axis.X));
-		mesh.add(new Vertex(new Point(1, 1, 0), Axis.X));
-		mesh.compute();
-		// TODO - Axis.Z
+	void normals() {
+		assertThrows(IllegalArgumentException.class, () -> new MutableMesh(Primitive.POINT, Point.LAYOUT, Normal.LAYOUT));
 	}
 }

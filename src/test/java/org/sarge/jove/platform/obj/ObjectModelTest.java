@@ -35,7 +35,7 @@ class ObjectModelTest {
 		model.add(vertex);
 
 		// Build model
-		final List<IndexedMesh> list = model.build();
+		final List<MutableMesh> list = model.build();
 		assertEquals(1, list.size());
 
 		// Check model

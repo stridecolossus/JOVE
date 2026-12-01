@@ -19,7 +19,7 @@ class MeshLoaderTest {
 	@Test
 	void load() throws IOException {
 		// Create an indexed mesh
-		final var mesh = new IndexedMesh(Primitive.TRIANGLE, Point.LAYOUT);
+		final var mesh = new MutableMesh(Primitive.TRIANGLE, Point.LAYOUT);
 		mesh.add(new Vertex(Point.ORIGIN));
 		mesh.add(0);
 		mesh.add(0);
@@ -34,8 +34,8 @@ class MeshLoaderTest {
 		assertEquals(Primitive.TRIANGLE, result.primitive());
 		assertEquals(List.of(Point.LAYOUT), result.layout());
 		assertEquals(3, result.count());
-		assertEquals(3 * 4, result.vertices().length());
-		assertEquals(3 * 4, result.index().orElseThrow().length());
+		assertEquals(3 * 4, result.vertexBuffer().length());
+		assertEquals(3 * 4, result.index().length());
 	}
 
 	@Test

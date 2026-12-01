@@ -94,6 +94,7 @@ public final class MathsUtility {
 	public static long unsignedMaximum(int bits) {
 		return (1L << bits) - 1;
 	}
+	// TODO - remove?
 
 	/**
 	 * Clamps the given floating-point value.

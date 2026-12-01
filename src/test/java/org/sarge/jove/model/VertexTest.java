@@ -1,69 +1,40 @@
 package org.sarge.jove.model;
-
 import static org.junit.jupiter.api.Assertions.*;
 import static org.sarge.jove.model.Coordinate.Coordinate2D.TOP_RIGHT;
 
-import java.nio.ByteBuffer;
-import java.util.List;
+import java.nio.*;
 
 import org.junit.jupiter.api.*;
-import org.sarge.jove.geometry.*;
+import org.sarge.jove.geometry.Point;
 
 class VertexTest {
 	private Vertex vertex;
+	private Point position;
 
 	@BeforeEach
 	void before() {
-		vertex = new Vertex(new Point(1, 2, 3), TOP_RIGHT);
-	}
-
-	@Test
-	void empty() {
-		assertThrows(NullPointerException.class, () -> new Vertex(Point.ORIGIN, null));
-	}
-
-	@Test
-	void components() {
-		assertEquals(List.of(new Point(1, 2, 3), TOP_RIGHT), vertex.components());
-		assertEquals(new Point(1, 2, 3), vertex.component(0));
-		assertEquals(TOP_RIGHT, vertex.component(1));
-		assertThrows(IndexOutOfBoundsException.class, () -> vertex.component(-1));
-		assertThrows(IndexOutOfBoundsException.class, () -> vertex.component(2));
-	}
-
-	@Test
-	void add() {
-		vertex.add(Axis.Y);
-		assertEquals(List.of(new Point(1, 2, 3), TOP_RIGHT, Axis.Y), vertex.components());
-		assertEquals(Axis.Y, vertex.component(2));
-	}
-
-	@Test
-	void remove() {
-		vertex.remove(1);
-		assertEquals(List.of(new Point(1, 2, 3)), vertex.components());
-		assertThrows(IndexOutOfBoundsException.class, () -> vertex.remove(2));
+		position = new Point(1, 2, 3);
+		vertex = new Vertex(position, TOP_RIGHT);
 	}
 
 	@Test
 	void buffer() {
-		final int length = (3 + 2) * 4;
-		final var buffer = ByteBuffer.allocate(length);
+		final var expected = FloatBuffer.allocate(3 + 2);
+		expected.put(1);
+		expected.put(2);
+		expected.put(3);
+		expected.put(1);
+		expected.put(0);
+
+		final var buffer = ByteBuffer.allocate((3 + 2) * Float.BYTES);
 		vertex.buffer(buffer);
-		assertEquals(0, buffer.remaining());
-		buffer.rewind();
-		assertEquals(1, buffer.getFloat());
-		assertEquals(2, buffer.getFloat());
-		assertEquals(3, buffer.getFloat());
-		assertEquals(1, buffer.getFloat());
-		assertEquals(0, buffer.getFloat());
+		assertEquals(expected, buffer.asFloatBuffer());
 	}
 
 	@Test
-	void equals() {
-		assertEquals(vertex, vertex);
-		assertEquals(vertex, new Vertex(new Point(1, 2, 3), TOP_RIGHT));
-		assertNotEquals(vertex, null);
-		assertNotEquals(vertex, new Vertex(Point.ORIGIN));
+	void index() {
+		assertEquals(position, vertex.component(0));
+		assertEquals(TOP_RIGHT, vertex.component(1));
+		assertThrows(IndexOutOfBoundsException.class, () -> vertex.component(2));
 	}
 }

@@ -3,8 +3,7 @@ package org.sarge.jove.platform.vulkan.render;
 import static java.util.Objects.requireNonNull;
 import static org.sarge.jove.util.Validation.*;
 
-import org.sarge.jove.model.Mesh;
-import org.sarge.jove.model.Mesh.Index;
+import org.sarge.jove.model.*;
 import org.sarge.jove.platform.vulkan.core.*;
 
 /**
@@ -14,13 +13,13 @@ import org.sarge.jove.platform.vulkan.core.*;
 public record DrawCommand(int vertexCount, int instanceCount, int firstVertex, int firstInstance, Integer firstIndex, Library library) implements Command {
 	/**
 	 * Required device feature for an index with restart indices.
-	 * @see Index#restart()
+	 * @see IndexType#restart()
 	 */
 	public static final String FEATURE_RESTART = "primitiveRestart";
 
 	/**
 	 * Required device feature for a mesh with restarted indices and a <i>list</i> topology.
-	 * @see Index#restart()
+	 * @see IndexType#restart()
 	 */
 	public static final String FEATURE_LIST_RESTART = "primitiveTopologyListRestart";
 
@@ -70,7 +69,7 @@ public record DrawCommand(int vertexCount, int instanceCount, int firstVertex, i
 	 * @param device	Logical device
 	 * @return Mesh draw command
 	 * @throws UnsupportedOperationException if the mesh requires a device feature that is not enabled
-	 * @see Index#isIndexRestart()
+	 * @see IndexType#isIndexRestart()
 	 * @see #FEATURE_RESTART
 	 * @see #FEATURE_LIST_RESTART
 	 */
@@ -80,12 +79,13 @@ public record DrawCommand(int vertexCount, int instanceCount, int firstVertex, i
 		draw.vertexCount(mesh.count());
 
 		// Init indexed draw
-		if(mesh.index().isPresent()) {
+		if(mesh.index().length() > 0) {
 			draw.indexed();
 		}
 
+		// TODO - not really the best place for these checks, but IndexBuffer does not depend on the Mesh
 		// Check required features for a restarted index
-		if(mesh.index().filter(Index::isIndexRestart).isPresent()) {
+		if(mesh.isRestartIndex()) { // .indexBuffer().filter(IndexType::isIndexRestart).isPresent()) {
 			final DeviceFeatures features = device.features();
 			features.require(FEATURE_RESTART);
 			if(mesh.primitive().isStrip()) {

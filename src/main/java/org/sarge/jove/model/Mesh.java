@@ -1,7 +1,7 @@
 package org.sarge.jove.model;
 
 import java.nio.ByteBuffer;
-import java.util.*;
+import java.util.List;
 
 import org.sarge.jove.common.Layout;
 
@@ -26,55 +26,38 @@ public interface Mesh {
 	int count();
 
 	/**
-	 * Vertex data.
+	 * Vertex or index data.
 	 */
 	interface MeshData {
 		/**
-		 * @return Data length (bytes)
+		 * @return Length of this mesh data (bytes)
 		 */
 		int length();
 
 		/**
 		 * Writes this data to the given buffer.
-		 * @param buffer Buffer to write
+		 * @param buffer Buffer
 		 */
 		void buffer(ByteBuffer buffer);
 	}
 
 	/**
-	 * @return Vertex data
+	 * @return Vertices
 	 */
-	MeshData vertices();
+	MeshData vertexBuffer();
 
 	/**
-	 * An <i>index</i> outputs the vertex indices for this mesh.
-	 * <p>
-	 * Note that by default an index is comprised of 32-bit integers.
-	 * The {@link #index(int)} method can be used to select a smaller element size as required.
-	 * The minimum number of bytes per element for a given index is specified by {@link #minimumElementBytes()}.
+	 * @return Index type, default is {@link IndexType#INTEGER}
 	 */
-	interface Index extends MeshData {
-		/**
-		 * @return Whether this index is restarted
-		 */
-		boolean isIndexRestart();
-
-		/**
-		 * @return Minimum number of bytes required for the values of this index
-		 */
-		int minimumElementBytes();
-
-		/**
-		 * Selects a smaller element byte size for this index.
-		 * @param bytes Required byte size
-		 * @return Index with the given size
-		 * @throws IllegalArgumentException if {@link #bytes} is smaller than {@link #minimumElementBytes()}
-		 */
-		Index index(int bytes);
-	}
+	IndexType indexType();
 
 	/**
-	 * @return Drawing index
+	 * @return Whether this index of this mesh is restarted
 	 */
-	Optional<Index> index();
+	boolean isRestartIndex();
+
+	/**
+	 * @return Index
+	 */
+	MeshData index();
 }

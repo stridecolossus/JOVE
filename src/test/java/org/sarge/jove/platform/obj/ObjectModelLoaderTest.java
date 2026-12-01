@@ -42,7 +42,7 @@ class ObjectModelLoaderTest {
 		""";
 
 		// Load OBJ models
-		final List<IndexedMesh> models = loader.load(new StringReader(data));
+		final List<MutableMesh> models = loader.load(new StringReader(data));
 		assertEquals(1, models.size());
 
 		// Check model
@@ -55,8 +55,8 @@ class ObjectModelLoaderTest {
 		assertEquals(layout, mesh.layout());
 
 		// Check model data
-		assertEquals(3 * (3 + 3 + 2) * 4, mesh.vertices().length());
-		assertEquals(3 * 4, mesh.index().get().length());
+		assertEquals(3 * (3 + 3 + 2) * 4, mesh.vertexBuffer().length());
+		assertEquals(3 * 4, mesh.index().length());
 	}
 
 	@Test

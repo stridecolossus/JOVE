@@ -1,20 +1,26 @@
 package org.sarge.jove.model;
 
 import java.io.*;
-import java.nio.*;
+import java.nio.ByteBuffer;
 import java.nio.file.*;
 import java.util.*;
 
 import org.sarge.jove.common.Layout;
-import org.sarge.jove.model.Mesh.*;
+import org.sarge.jove.model.Mesh.MeshData;
 
 /**
- * The <i>mesh loader</i> is used to persist and load a {@link BufferedMesh}.
+ * The <i>mesh loader</i> is used to persist a {@link Mesh}.
  * @author Sarge
  */
 public class MeshLoader {
 	private static final int VERSION = 1;
 
+	/**
+	 * Loads a mesh from the given file.
+	 * @param path File path
+	 * @return Mesh
+	 * @throws IOException if the mesh cannot be loaded
+	 */
 	public Mesh load(Path path) throws IOException {
 		try(var in = new DataInputStream(Files.newInputStream(path))) {
 			return load(in);
@@ -36,6 +42,8 @@ public class MeshLoader {
 		// Load model header
 		final Primitive primitive = Primitive.valueOf(in.readUTF());
 		final int count = in.readInt();
+		final IndexType indexType = IndexType.valueOf(in.readUTF());
+		final boolean restart = in.readBoolean();
 
 		// Load vertex layout
 		final List<Layout> layouts = new ArrayList<>();
@@ -50,8 +58,8 @@ public class MeshLoader {
 		}
 
 		// Load mesh data
-		final MeshData vertices = data(in);
-		final MeshData index = data(in);
+		final byte[] vertices = bytes(in);
+		final byte[] indices = bytes(in);
 
 		// Create mesh
 		return new Mesh() {
@@ -71,89 +79,54 @@ public class MeshLoader {
 			}
 
 			@Override
-			public MeshData vertices() {
-				return vertices;
+			public MeshData vertexBuffer() {
+				return data(vertices);
 			}
 
 			@Override
-			public Optional<Index> index() {
-				if(index.length() == 0) {
-					return Optional.empty();
-				}
-				else {
-					return Optional.of(new IndexWrapper(index));
-				}
+			public IndexType indexType() {
+				return indexType;
+			}
+
+			@Override
+			public boolean isRestartIndex() {
+				return restart;
+			}
+
+			@Override
+			public MeshData index() {
+				return data(indices);
 			}
 		};
 	}
 
-	/**
-	 * TODO - could be integrated more with DefaultIndex? could then allow smaller element sizes?
-	 * and/or persist smaller values? and write data size into file?
-	 */
-	private record IndexWrapper(MeshData index) implements Mesh.Index {
-		@Override
-		public boolean isIndexRestart() {
-			return false;
-		}
-		// TODO - persist (also data type?)
-
-		@Override
-		public int length() {
-			return index.length();
-		}
-
-		@Override
-		public void buffer(ByteBuffer buffer) {
-			index.buffer(buffer);
-		}
-
-		@Override
-		public int minimumElementBytes() {
-			return Integer.BYTES;
-		}
-
-		@Override
-		public Index index(int bytes) {
-			throw new UnsupportedOperationException();
-		}
+	private static byte[] bytes(DataInputStream in) throws IOException {
+		final int length = in.readInt();
+		final byte[] bytes = new byte[length];
+		in.read(bytes, 0, length);
+		return bytes;
 	}
 
-	/**
-	 * Loads a data buffer for a mesh.
-	 */
-	private static MeshData data(DataInputStream in) throws IOException {
-		// Init data buffer
-		final var data = new MeshData() {
-			private final int length = in.readInt();
-			private final byte[] bytes = new byte[length];
-
+	private static MeshData data(byte[] bytes) {
+		return new MeshData() {
 			@Override
 			public int length() {
-				return length;
+				return bytes.length;
 			}
 
 			@Override
 			public void buffer(ByteBuffer buffer) {
-				if(buffer.isDirect()) {
-					for(int n = 0; n < length; ++n) {
-						buffer.put(bytes[n]);
-					}
-				}
-				else {
-					buffer.put(bytes);
-				}
+				buffer.put(bytes);
 			}
 		};
-
-		// Load data
-		if(data.length > 0) {
-			in.readFully(data.bytes);
-		}
-
-		return data;
 	}
 
+	/**
+	 * Writes a mesh to the given file.
+	 * @param mesh Mesh to write
+	 * @param path File path
+	 * @throws IOException if the mesh cannot be persisted
+	 */
 	public void write(Mesh mesh, Path path) throws IOException {
 		try(var out = new DataOutputStream(Files.newOutputStream(path))) {
 			write(mesh, out);
@@ -173,6 +146,8 @@ public class MeshLoader {
 		// Write model header
 		out.writeUTF(mesh.primitive().name());
 		out.writeInt(mesh.count());
+		out.writeUTF(mesh.indexType().name());
+		out.writeBoolean(mesh.isRestartIndex());
 
 		// Write vertex layout
 		final List<Layout> layouts = mesh.layout();
@@ -184,43 +159,20 @@ public class MeshLoader {
 			out.writeInt(layout.bytes());
 		}
 
-		// Write vertices
-		write(mesh.vertices(), out);
-
-		// Write index
-		final var index = mesh.index();
-		if(index.isPresent()) {
-			write(index.get(), out);
-		}
-		else {
-			out.writeInt(0);
-		}
+		// Write mesh data
+		write(mesh.vertexBuffer(), out);
+		write(mesh.index(), out);
 
 		// Done
 		out.flush();
 	}
 
-	/**
-	 * Writes mesh data to the given output stream.
-	 * @param data		Data buffer
-	 * @param out		Output
-	 * @throws IOException if the data cannot be written
-	 */
 	private static void write(MeshData data, DataOutputStream out) throws IOException {
-		// Write data header
 		final int length = data.length();
-		out.writeInt(length);
-
-		// Stop if empty
-		if(length == 0) {
-			return;
-		}
-
-		// Buffer data
-		final var buffer = ByteBuffer.allocate(length).order(ByteOrder.nativeOrder());
+		final var buffer = ByteBuffer.allocateDirect(length);
 		data.buffer(buffer);
-
-		// Copy buffer to output
+		buffer.flip();
+		out.writeInt(length);
 		out.write(buffer.array());
 	}
 }

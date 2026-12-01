@@ -2,6 +2,7 @@ package org.sarge.jove.platform.vulkan.render;
 
 import static java.util.Objects.requireNonNull;
 
+import org.sarge.jove.model.IndexType;
 import org.sarge.jove.platform.vulkan.*;
 import org.sarge.jove.platform.vulkan.core.*;
 
@@ -35,17 +36,17 @@ public record IndexBuffer(VkIndexType type, VulkanBuffer buffer) {
 
 	/**
 	 * Helper.
-	 * Maps the given index data size to the equivalent Vulkan index type.
-	 * @param size Index data size (bytes)
+	 * Maps the given index type to the Vulkan equivalent.
+	 * @param index Index type
 	 * @return Vulkan index type
-	 * @throws IllegalArgumentException if {@link #size} is unsupported
+	 * @throws IllegalArgumentException if the {@link #index} is unsupported
 	 */
-	public static VkIndexType type(int size) {
-		return switch(size) {
-			case Byte.BYTES		-> VkIndexType.UINT8_EXT;
-			case Short.BYTES	-> VkIndexType.UINT16;
-			case Integer.BYTES	-> VkIndexType.UINT32;
-			default -> throw new IllegalArgumentException("Unsupported index size: " + size);
+	public static VkIndexType type(IndexType index) {
+		return switch(index) {
+			case BYTE		-> VkIndexType.UINT8_EXT;
+			case SHORT		-> VkIndexType.UINT16;
+			case INTEGER	-> VkIndexType.UINT32;
+			default -> throw new IllegalArgumentException("Unsupported index type: " + index);
 		};
 	}
 

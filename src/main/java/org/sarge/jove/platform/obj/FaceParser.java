@@ -2,6 +2,9 @@ package org.sarge.jove.platform.obj;
 
 import static java.util.Objects.requireNonNull;
 
+import java.util.*;
+
+import org.sarge.jove.common.Bufferable;
 import org.sarge.jove.geometry.*;
 import org.sarge.jove.model.*;
 
@@ -59,8 +62,9 @@ class FaceParser implements Parser {
 			}
 
 			// Parse vertex position
-			final Point pos = parse(components[0], model.positions());
-			final Vertex vertex = new Vertex(pos);
+			final List<Bufferable> vertex = new ArrayList<>();
+			final Point position = parse(components[0], model.positions());
+			vertex.add(position);
 
 			// Parse optional normal
 			if(components.length == 3) {
@@ -75,7 +79,7 @@ class FaceParser implements Parser {
 			}
 
 			// Add vertex to model
-			model.add(vertex);
+			model.add(new Vertex(vertex));
 		}
 	}
 

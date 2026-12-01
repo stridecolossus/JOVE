@@ -11,7 +11,7 @@ import java.util.regex.Pattern;
 import org.sarge.jove.geometry.*;
 import org.sarge.jove.geometry.Vector;
 import org.sarge.jove.model.Coordinate.Coordinate2D;
-import org.sarge.jove.model.IndexedMesh;
+import org.sarge.jove.model.MutableMesh;
 
 /**
  * Loader for an OBJ model.
@@ -85,7 +85,7 @@ public class ObjectModelLoader {
 	 * @return OBJ model(s)
 	 * @throws IOException if the model cannot be loaded
 	 */
-	public List<IndexedMesh> load(Reader input) throws IOException {
+	public List<MutableMesh> load(Reader input) throws IOException {
 		// Parse commands
 		final var reader = new LineNumberReader(input);
 		try(reader) {

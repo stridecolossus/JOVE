@@ -67,7 +67,7 @@ class DrawCommandTest {
 		@DisplayName("can be derived from the mesh")
 		@Test
 		void mesh() {
-			final var mesh = new IndexedMesh(Primitive.TRIANGLE, Point.LAYOUT);
+			final var mesh = new MutableMesh(Primitive.TRIANGLE, Point.LAYOUT);
 			mesh.add(new Vertex(Point.ORIGIN));
 			mesh.add(0);
 			mesh.add(0);
@@ -80,7 +80,7 @@ class DrawCommandTest {
 		@DisplayName("requires a device feature if the mesh index is restarted")
 		@Test
 		void restart() {
-			final var mesh = new IndexedMesh(Primitive.TRIANGLE, Point.LAYOUT);
+			final var mesh = new MutableMesh(Primitive.TRIANGLE, Point.LAYOUT);
 			mesh.restart();
 			assertThrows(UnsupportedOperationException.class, () -> DrawCommand.of(mesh, device));
 
@@ -91,7 +91,7 @@ class DrawCommandTest {
 		@DisplayName("requires a device feature if the mesh has a list topology and the index is restarted")
 		@Test
 		void topology() {
-			final var mesh = new IndexedMesh(Primitive.TRIANGLE_STRIP, Point.LAYOUT);
+			final var mesh = new MutableMesh(Primitive.TRIANGLE_STRIP, Point.LAYOUT);
 			mesh.restart();
 			device.feature(DrawCommand.FEATURE_RESTART);
 			assertThrows(UnsupportedOperationException.class, () -> DrawCommand.of(mesh, device));

@@ -3,8 +3,6 @@ package org.sarge.jove.model;
 import static java.util.Objects.requireNonNull;
 import static org.sarge.jove.util.Validation.requireZeroOrMore;
 
-import java.nio.ByteBuffer;
-
 import org.sarge.jove.geometry.Point;
 import org.sarge.jove.model.Coordinate.Coordinate2D;
 import org.sarge.jove.model.Coordinate.Coordinate2D.Corners;
@@ -112,7 +110,7 @@ cursor = new Point(-0.9f, 0, 0);
 
 		// Render glyph
 		if(!Character.isWhitespace(ch)) {
-			render(ch - font.start());
+//			render(ch - font.start());
 		}
 
 //		// Advance cursor for next character
@@ -138,56 +136,56 @@ cursor = new Point(-0.9f, 0, 0);
 		return new Corners(topLeft, bottomRight);
 	}
 
-	/**
-	 * TODO
-	 * x/y = top-left
-	 * others calculated from font height & advance
-	 *
-	 */
-	private void render(int index) {
-
-		final Corners corners = corners(index);
-		final float w = size * scale;
-
-		final var bl = new Coordinate2D(corners.topLeft().u(), corners.bottomRight().v());
-		final var tr = new Coordinate2D(corners.bottomRight().u(), corners.topLeft().v());
-
-		final var bottomLeft = new GlyphVertex(new Point(cursor.x, cursor.y + w, 0), bl);
-		final var topRight = new GlyphVertex(new Point(cursor.x + w, cursor.y, 0), tr);
-
-		mesh.add(new GlyphVertex(new Point(cursor.x, cursor.y, 0), corners.topLeft()));
-		mesh.add(bottomLeft);
-		mesh.add(topRight);
-
-		mesh.add(bottomLeft);
-		mesh.add(new GlyphVertex(new Point(cursor.x + w, cursor.y + w, 0), corners.bottomRight()));
-		mesh.add(topRight);
-	}
-
-	// TODO
-	static class GlyphVertex extends Vertex {
-		private final Coordinate2D coord;
-
-		public GlyphVertex(Point pos, Coordinate2D coord) {
-			super(pos);
-			this.coord = coord;
-		}
-
-		@Override
-		public void buffer(ByteBuffer bb) {
-			super.buffer(bb);
-			coord.buffer(bb);
-		}
-
-		@Override
-		public boolean equals(Object obj) {
-			return
-					(obj == this) ||
-					(obj instanceof GlyphVertex that) &&
-					super.equals(obj) &&
-					this.coord.equals(that.coord);
-		}
-	}
+//	/**
+//	 * TODO
+//	 * x/y = top-left
+//	 * others calculated from font height & advance
+//	 *
+//	 */
+//	private void render(int index) {
+//
+//		final Corners corners = corners(index);
+//		final float w = size * scale;
+//
+//		final var bl = new Coordinate2D(corners.topLeft().u(), corners.bottomRight().v());
+//		final var tr = new Coordinate2D(corners.bottomRight().u(), corners.topLeft().v());
+//
+//		final var bottomLeft = new GlyphVertex(new Point(cursor.x, cursor.y + w, 0), bl);
+//		final var topRight = new GlyphVertex(new Point(cursor.x + w, cursor.y, 0), tr);
+//
+//		mesh.add(new GlyphVertex(new Point(cursor.x, cursor.y, 0), corners.topLeft()));
+//		mesh.add(bottomLeft);
+//		mesh.add(topRight);
+//
+//		mesh.add(bottomLeft);
+//		mesh.add(new GlyphVertex(new Point(cursor.x + w, cursor.y + w, 0), corners.bottomRight()));
+//		mesh.add(topRight);
+//	}
+//
+//	// TODO
+//	static class GlyphVertex extends Vertex {
+//		private final Coordinate2D coord;
+//
+//		public GlyphVertex(Point pos, Coordinate2D coord) {
+//			super(pos);
+//			this.coord = coord;
+//		}
+//
+//		@Override
+//		public void buffer(ByteBuffer bb) {
+//			super.buffer(bb);
+//			coord.buffer(bb);
+//		}
+//
+//		@Override
+//		public boolean equals(Object obj) {
+//			return
+//					(obj == this) ||
+//					(obj instanceof GlyphVertex that) &&
+//					super.equals(obj) &&
+//					this.coord.equals(that.coord);
+//		}
+//	}
 
 	/**
 	 * Deletes a portion of this mesh.

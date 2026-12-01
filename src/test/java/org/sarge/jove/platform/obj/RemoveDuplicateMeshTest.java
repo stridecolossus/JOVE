@@ -27,7 +27,7 @@ class RemoveDuplicateMeshTest {
 
 		// Verify the de-duplicated model
 		assertEquals(3, mesh.count());
-		assertEquals(2 * 3 * 4, mesh.vertices().length());
-		assertEquals(3 * 4, mesh.index().get().length());
+		assertEquals(2 * 3 * 4, mesh.vertexBuffer().length());
+		assertEquals(3 * 4, mesh.index().length());
 	}
 }
