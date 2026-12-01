@@ -19,7 +19,6 @@ public record ImageCountSwapchainConfiguration(ToIntFunction<VkSurfaceCapabiliti
 	 */
 	public enum Policy implements ToIntFunction<VkSurfaceCapabilitiesKHR> {
 		MIN,
-		MIN_PLUS_ONE,
 		MAX;
 
 		@Override
@@ -29,12 +28,6 @@ public record ImageCountSwapchainConfiguration(ToIntFunction<VkSurfaceCapabiliti
 			return switch(this) {
 				case MIN -> min;
 				case MAX -> max;
-				case MIN_PLUS_ONE -> {
-					if(min == max) {
-						throw new RuntimeException();
-					}
-					yield min + 1;
-				}
 			};
 		}
 	}

@@ -56,13 +56,13 @@ public class Vector extends Tuple {
 	 * <p>
 	 * The dot product (also known as the <i>inner</i> or <i>scalar</i> vector product) expresses the angular relationship between two vectors.
 	 * <p>
-	 * This is represented mathematically as:
+	 * This is expressed mathematically as:
 	 * <p>
 	 * <pre>A.B = |A| |B| cos(angle)</pre>
 	 * <p>
 	 * The dot product is:
 	 * <ul>
-	 * <li>zero if the vectors are orthogonal, i.e. perpendicular or at right angles</li>
+	 * <li>zero if the vectors are orthogonal, i.e. perpendicular (or at right angles)</li>
 	 * <li>greater than zero for an acute angle (less than 90 degree)</li>
 	 * <li>negative if the angle is greater than 90 degrees</li>
 	 * <li>commutative, i.e. {@code a.b = b.a}</li>

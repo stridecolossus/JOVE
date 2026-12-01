@@ -10,7 +10,7 @@ import org.sarge.jove.geometry.*;
 import org.sarge.jove.util.MathsUtility;
 
 /**
- * An <i>orbital camera controller</i> rotates the camera <b>about</b> a target position at a configured radius.
+ * An <i>orbital camera controller</i> rotates the camera at the configured radius <b>about</b> a target position.
  * @author Sarge
  */
 public class OrbitalCameraController extends CameraController {

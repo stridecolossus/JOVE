@@ -11,6 +11,7 @@ import org.sarge.jove.platform.vulkan.*;
 import org.sarge.jove.platform.vulkan.core.*;
 import org.sarge.jove.platform.vulkan.core.WorkQueue.Family;
 import org.sarge.jove.platform.vulkan.image.*;
+import org.sarge.jove.platform.vulkan.pipeline.Pipeline.PipelineLibrary;
 import org.sarge.jove.util.BitField;
 
 /**
@@ -25,7 +26,7 @@ import org.sarge.jove.util.BitField;
  * @author Sarge
  */
 public class Barrier implements Command {
-	private final Pipeline.PipelineLibrary library;
+	private final PipelineLibrary library;
 	private final BitField<VkPipelineStageFlags> source, destination;
 	private final BitField<VkDependencyFlags> flags;
 	private final VkMemoryBarrier[] memory;
@@ -40,7 +41,7 @@ public class Barrier implements Command {
 	 * @param flags			Dependency flags
 	 * @param barriers		Memory barriers indexed by type
 	 */
-	private Barrier(Pipeline.PipelineLibrary library, Set<VkPipelineStageFlags> source, Set<VkPipelineStageFlags> destination, Set<VkDependencyFlags> flags, BarrierHelper barriers) {
+	private Barrier(PipelineLibrary library, Set<VkPipelineStageFlags> source, Set<VkPipelineStageFlags> destination, Set<VkDependencyFlags> flags, BarrierHelper barriers) {
 		this.library = requireNonNull(library);
 		this.source = new BitField<>(source);
 		this.destination = new BitField<>(destination);
@@ -82,7 +83,6 @@ public class Barrier implements Command {
 		private final Set<VkPipelineStageFlags> destination = new HashSet<>();
 		private final Set<VkDependencyFlags> flags = new HashSet<>();
 		private final Map<Class<? extends NativeStructure>, List<NativeStructure>> barriers = new HashMap<>();
-		//private final BarrierMap barriers = new BarrierMap(new HashMap<>());
 
 		/**
 		 * Adds a source pipeline stage.

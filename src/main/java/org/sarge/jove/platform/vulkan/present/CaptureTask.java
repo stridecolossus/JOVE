@@ -52,23 +52,26 @@ public class CaptureTask {
 		// Retrieve latest rendered swapchain image
 		final int index = swapchain.index();
 		final Image image = swapchain.attachments().get(index);
+		// TODO - roll these 2 calls?
 
 		// Init capture instance
 		final Instance instance = new Instance(image);
 
+		// Allocate command buffer
+		final var command = pool.allocate();
+
 		// Build screenshot task
-		final var task = pool
-				.allocate()
-				.begin(VkCommandBufferUsageFlags.ONE_TIME_SUBMIT)
-					.add(instance.destination())
-					.add(instance.source())
-					.add(instance.copy())
-					.add(instance.prepare())
-					.add(instance.restore())
-				.end();
+		command
+			.begin(VkCommandBufferUsageFlags.ONE_TIME_SUBMIT)
+				.add(instance.destination())
+				.add(instance.source())
+				.add(instance.copy())
+				.add(instance.prepare())
+				.add(instance.restore())
+			.end();
 
 		// Execute screenshot and block until completed
-		Work.submit(task);
+		Work.submit(command);
 
 		return instance.screenshot;
 	}

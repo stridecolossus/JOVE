@@ -6,7 +6,7 @@ import java.util.*;
 import org.sarge.jove.platform.vulkan.*;
 
 /**
- * A set of <i>specialisation constants</i> are used to parameterise a shader module.
+ * A set of <i>specialisation constants</i> parameterise a shader module.
  * @see ProgrammableShaderStage
  * @author Sarge
  */
